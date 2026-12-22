@@ -3,7 +3,7 @@
 
 import { forEachSelected } from "./data.js";
 import { histStats } from "./model.js";
-import { el, fmt, frame, linear, log10Scale, onWidthChange, stepPath, svgPoint, tooltip, widthOf } from "./plot.js";
+import { bindHover, el, fmt, frame, linear, log10Scale, onWidthChange, stepPath, svgPoint, tooltip, widthOf } from "./plot.js";
 
 let W = 900;
 let H = 450;
@@ -92,6 +92,7 @@ export function initExplorer(root, site, c) {
 
   function draw() {
     layout(plotNode);
+    tip.hide();
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
     const x = linear([lo, hi], [BOX.x, BOX.x + BOX.w]);
@@ -128,7 +129,8 @@ export function initExplorer(root, site, c) {
     statBox(svg, plus, minus);
     const hover = el("g", { class: "hover" }, svg);
     const hit = el("rect", { x: BOX.x, y: BOX.y, width: BOX.w, height: BOX.h, class: "hit" }, svg);
-    hit.addEventListener("pointermove", (e) => {
+    tip.onHide = () => hover.replaceChildren();
+    const show = (e) => {
       const p = svgPoint(svg, e);
       const i = Math.min(N_BINS - 1, Math.max(0, Math.floor((p.x - BOX.x) / (BOX.w / N_BINS))));
       hover.replaceChildren();
@@ -141,11 +143,8 @@ export function initExplorer(root, site, c) {
         ((x(edges[i]) - 0) / W) * r.width,
         (p.y / H) * r.height,
       );
-    });
-    hit.addEventListener("pointerleave", () => {
-      hover.replaceChildren();
-      tip.hide();
-    });
+    };
+    bindHover(hit, show, () => tip.hide());
   }
 
   // ROOT's statistics box, top right inside the frame. It doubles as the legend.
@@ -178,7 +177,8 @@ export function initExplorer(root, site, c) {
     });
   }
 
-  for (const name of ["minK", "maxPi", "muonVeto", "log"]) inputs[name].addEventListener("input", fill);
+  for (const name of ["minK", "maxPi"]) inputs[name].addEventListener("input", fill);
+  for (const name of ["muonVeto", "log"]) inputs[name].addEventListener("change", fill);
   for (const r of inputs.polarity) r.addEventListener("change", fill);
   root.querySelector("[data-reset]").addEventListener("click", () => {
     inputs.minK.value = NOMINAL.minK;

@@ -125,8 +125,9 @@ def encode(candidates):
     mass = np.floor((np.asarray(candidates.mass) - WINDOW[0]) / MASS_STEP).astype("<u2")
     m2_low = np.round(np.nan_to_num(np.asarray(candidates.m2_low)) * M2_SCALE)
     m2_high = np.round(np.nan_to_num(np.asarray(candidates.m2_high)) * M2_SCALE)
-    k_code = np.ceil(np.asarray(candidates.min_prob_k) * PROB_SCALE) - 1
-    pi_code = np.floor(np.asarray(candidates.max_prob_pi) * PROB_SCALE) + 1
+    # In float64: a float32 product could round onto an integer and flip a comparison.
+    k_code = np.ceil(np.asarray(candidates.min_prob_k, dtype=np.float64) * PROB_SCALE) - 1
+    pi_code = np.floor(np.asarray(candidates.max_prob_pi, dtype=np.float64) * PROB_SCALE) + 1
     flags = (
         (np.asarray(candidates.charge) > 0) * 1
         + np.asarray(candidates.polarity) * 2

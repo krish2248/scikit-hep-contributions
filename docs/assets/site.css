@@ -380,3 +380,6 @@ code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fo
   .hero, .footer { background: none; color: var(--ink); }
   .controls, .button { display: none; }
 }
+
+/* Let a finger scroll the page vertically while horizontal drags move the readout. */
+.hit { touch-action: pan-y; }

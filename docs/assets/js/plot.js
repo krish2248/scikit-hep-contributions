@@ -118,7 +118,7 @@ export function frame(svg, box, opts) {
   el("rect", { x: box.x, y: box.y, width: box.w, height: box.h, class: "frame" }, g);
   if (opts.xTitle) {
     const t = el("text", { x: right, y: bottom + 40, class: "axis-title", "text-anchor": "end" }, g);
-    t.innerHTML = opts.xTitle;
+    t.innerHTML = svgMath(opts.xTitle);
   }
   if (opts.yTitle) {
     const t = el(
@@ -132,7 +132,7 @@ export function frame(svg, box, opts) {
       },
       g,
     );
-    t.innerHTML = opts.yTitle;
+    t.innerHTML = svgMath(opts.yTitle);
   }
   return g;
 }
@@ -159,7 +159,8 @@ export function tooltip(container) {
   tip.setAttribute("role", "status");
   tip.hidden = true;
   container.appendChild(tip);
-  return {
+  const api = {
+    onHide: null,
     show(html, px, py) {
       tip.innerHTML = html;
       tip.hidden = false;
@@ -171,8 +172,13 @@ export function tooltip(container) {
     },
     hide() {
       tip.hidden = true;
+      if (api.onHide) api.onHide();
     },
   };
+  document.addEventListener("pointerdown", (e) => {
+    if (!container.contains(e.target)) api.hide();
+  });
+  return api;
 }
 
 // Mouse position in SVG user units.
@@ -200,10 +206,36 @@ export function widthOf(node, min, max) {
 // Calls fn when the node's width changes (not its height, which the drawing sets).
 export function onWidthChange(node, fn) {
   let last = node.clientWidth;
+  let frame = 0;
   new ResizeObserver(() => {
     const w = node.clientWidth;
     if (Math.abs(w - last) < 1) return;
     last = w;
-    fn();
+    // Redraw on the next frame: redrawing inside the callback changes the observed
+    // element's height and makes the browser report a ResizeObserver loop.
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fn);
   }).observe(node);
+}
+
+// Superscripts and subscripts in SVG text. Firefox ignores baseline-shift, so shift the
+// small text with dy and move back with an invisible character afterwards.
+export function svgMath(markup) {
+  return markup.replace(
+    /<tspan baseline-shift='(super|sub)' font-size='70%'>(.*?)<\/tspan>/g,
+    (_, kind, text) =>
+      kind === "super"
+        ? `<tspan dy='-0.45em' font-size='70%'>${text}</tspan><tspan dy='0.315em'>\u200b</tspan>`
+        : `<tspan dy='0.3em' font-size='70%'>${text}</tspan><tspan dy='-0.21em'>\u200b</tspan>`,
+  );
+}
+
+// Hover and tap: show on pointer move or press; on a mouse, hide when it leaves. A tap
+// elsewhere on the page hides the tooltip (see tooltip()).
+export function bindHover(hit, show, hide) {
+  hit.addEventListener("pointermove", show);
+  hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") hide();
+  });
 }

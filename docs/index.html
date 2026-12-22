@@ -25,11 +25,11 @@
 <header class="hero" id="top">
   <div class="hero-text">
     <h1 class="formula" aria-label="B plus or minus decays to K plus or minus, K plus, K minus">B<sup>±</sup><span class="arrow">→</span>K<sup>±</sup>K<sup>+</sup>K<sup>−</sup></h1>
-    <p class="lede">A B meson decays into three kaons. LHCb recorded <span data-value="data.n_candidates">8,556,118</span> candidates for this decay in 2011 and published them as open data. This page follows one analysis of them, from the tracks to a charge asymmetry, done with the Scikit-HEP Python stack.</p>
+    <p class="lede">A B meson decays into three kaons. In 2011 LHCb recorded <span data-value="data.n_candidates">8,556,118</span> candidates for charged B mesons decaying into three charged particles and published them as open data; some of them are this decay. This page follows one analysis that finds them, from the tracks to a charge asymmetry, done with the Scikit-HEP Python stack.</p>
   </div>
   <figure class="event" id="figure-1">
     <div class="event-canvas">
-      <canvas role="img" aria-label="Side view of one B candidate: three kaon tracks leaving a common point and bending in the magnet."></canvas>
+      <canvas role="img" aria-label="View from above of one B candidate: three kaon tracks leaving a common point and bending in the magnet."></canvas>
     </div>
     <div class="arith">
       <p class="candidate" data-candidate></p>
@@ -43,7 +43,7 @@
       </fieldset>
       <button type="button" class="button" data-next>Show another candidate</button>
     </div>
-    <figcaption>Figure 1. One real candidate seen from the side, the beam running left to right. Track directions come from the measured momenta, with the sideways direction stretched three times so the tracks separate. The bend in the magnet follows each track's charge and momentum, but the magnet's position and strength are approximate. The B itself flew about <span data-value="facts.mean_flight_b_mm" data-digits="0">9</span> mm before decaying, too short to see here.</figcaption>
+    <figcaption>Figure 1. One real candidate seen from above, in the plane where the magnet bends the tracks, with the beam running left to right. Track directions come from the measured momenta, with the horizontal direction stretched three times so the tracks separate. The bend in the magnet follows each track's charge and momentum, but the magnet's position and strength are approximate. On average a B in this sample flies about <span data-value="facts.mean_flight_b_mm" data-digits="0">9</span> mm before decaying, too short to see here.</figcaption>
   </figure>
 </header>
 
@@ -52,7 +52,7 @@
 <section id="select" aria-labelledby="select-title">
   <h2 id="select-title">Picking kaons</h2>
   <aside class="note" id="note-1"><span class="note-num">1</span> Only <span data-value="data.n_selected">23,895</span> of the <span data-value="data.n_candidates">8,556,118</span> candidates pass: <span data-value="facts.selected_fraction" data-scale="100" data-digits="2">0.28</span>%.</aside>
-  <p>Each candidate is three charged tracks that come from one point. Nothing in the detector says a track <em>is</em> a kaon: LHCb's particle identification, mostly its two Cherenkov detectors, gives each track a probability of being a kaon, ProbK, and of being a pion, ProbPi. I keep a candidate if all three tracks have ProbK above 0.5 and ProbPi below 0.5, and none is tagged as a muon. That is the example selection of the LHCb open-data project.<sup class="ref" id="ref-1"><a href="#note-1">1</a></sup></p>
+  <p>Each candidate is three charged tracks that come from one point. Nothing in the detector says a track <em>is</em> a kaon: LHCb's particle identification, mostly its two Cherenkov detectors, gives each track a score, roughly a probability, of being a kaon, ProbK, and of being a pion, ProbPi. I keep a candidate if all three tracks have ProbK above 0.5 and ProbPi below 0.5, and none is tagged as a muon. That is the example selection of the LHCb open-data project.<sup class="ref" id="ref-1"><a href="#note-1">1</a></sup></p>
   <aside class="note" id="note-2"><span class="note-num">2</span> The spectrum stops at <span data-value="facts.lowest_mass_in_files_mev" data-digits="0">5,050</span> MeV because the published files contain nothing below it.</aside>
   <p>Move the cuts. Loosen them and a shoulder grows on the high side of the peak: B decays with a pion among the three tracks. Giving a pion the kaon's mass makes the total come out too high, so those decays land above the B mass. The slope on the left is decays where a particle was missed, which is why the fit starts at 5,200 MeV.<sup class="ref" id="ref-2"><a href="#note-2">2</a></sup></p>
 
@@ -74,7 +74,7 @@
     </div>
     <div class="plot"><svg role="img" aria-label="Mass spectra of B plus and B minus candidates under the chosen cuts"></svg></div>
     <p class="readout" data-out="window" aria-live="polite"></p>
-    <figcaption>Figure 2. Mass spectra of B<sup>+</sup> and B<sup>−</sup> candidates, refilled in your browser from <span data-value="encoding.n">244,789</span> candidates each time a cut moves. The shaded band is the fit range. A cut applies to every track, so the slider compares with the lowest ProbK and the highest ProbPi of the three. At the analysis cuts, <span data-value="n_nominal_window">22,056</span> of the selected candidates fall in this mass range.</figcaption>
+    <figcaption>Figure 2. Mass spectra of B<sup>+</sup> and B<sup>−</sup> candidates, refilled in your browser from <span data-value="encoding.n">244,789</span> candidates each time a cut moves. The shaded band is the fit range. A cut applies to every track, so the slider compares with the lowest ProbK and the highest ProbPi of the three. At the analysis cuts, <span data-value="n_nominal_window">22,056</span> selected candidates fall in the plotted range, 5,000–5,800 MeV, and <span data-value="derived.n_fit_range">17,994</span> in the fit range.</figcaption>
   </figure>
 </section>
 
@@ -84,7 +84,7 @@
   <p class="equation">A<sub>raw</sub> = (N<sup>−</sup> − N<sup>+</sup>) / (N<sup>−</sup> + N<sup>+</sup>)</p>
   <aside class="note" id="note-3"><span class="note-num">3</span> The peak sits at <span data-value="fit.parameters.mu.value" data-digits="1">5,284.3</span> MeV, <span data-value="facts.fitted_mean_minus_pdg_mev" data-digits="1">4.9</span> MeV above the world-average B<sup>+</sup> mass of <span data-value="pdg.B+.mass" data-digits="2">5,279.41</span> MeV. A momentum scale off by 0.1% would do that; a real measurement calibrates it, and this one doesn't.</aside>
   <p>is itself a parameter of the fit, so its uncertainty includes every correlation. The result is A<sub>raw</sub> = <span data-value="fit.parameters.a_raw.value" data-digits="4">−0.0433</span> ± <span data-value="fit.parameters.a_raw.error" data-digits="4">0.0085</span>, with <span data-value="fit.yields.n_plus.0" data-digits="0">8,161</span> B<sup>+</sup> and <span data-value="fit.yields.n_minus.0" data-digits="0">7,485</span> B<sup>−</sup> decays.<sup class="ref" id="ref-3"><a href="#note-3">3</a></sup></p>
-  <aside class="note" id="note-4"><span class="note-num">4</span> The core width, <span data-value="fit.parameters.sigma.value" data-digits="1">15.7</span> MeV, is the detector's resolution. Every B<sup>+</sup> has the same mass, give or take its natural width ħ/τ = <span data-value="derived.width_b">4 × 10⁻¹⁰</span> MeV.</aside>
+  <aside class="note" id="note-4"><span class="note-num">4</span> The core width, <span data-value="fit.parameters.sigma.value" data-digits="1">15.7</span> MeV, comes from the detector's momentum resolution; about a quarter of the signal has a wider one, <span data-value="derived.wide_width" data-digits="0">27</span> MeV. Every B<sup>+</sup> has the same mass, give or take its natural width ħ/τ = <span data-value="derived.width_b">4.0 × 10⁻¹⁰</span> MeV.</aside>
   <p>MIGRAD, iminuit's minimiser, stopped where the χ² below is smallest. Try to beat it: the sliders move four of the ten parameters, and the other six stay where MIGRAD left them.<sup class="ref" id="ref-4"><a href="#note-4">4</a></sup></p>
 
   <figure class="wide" id="figure-3" data-fit>
@@ -110,10 +110,10 @@
       <summary>All ten fitted parameters</summary>
       <table data-params></table>
     </details>
-    <figcaption>Figure 3. Data (points, with √N error bars), the fit (line), its signal part (dashed) and its background (grey). Below each panel, (data − fit) / √fit for every 4 MeV bin. The χ² is the Poisson likelihood ratio iminuit minimises, recomputed in your browser.</figcaption>
+    <figcaption>Figure 3. Data (points, with √N error bars), the fit (line), its signal part (dashed) and its background (grey). Below each panel, (data − fit) / √fit for every 4 MeV bin. The χ² is −2 ln of the Poisson likelihood ratio (the deviance), the quantity iminuit minimises, recomputed in your browser.</figcaption>
   </figure>
 
-  <p>How much do my choices matter? Here is the same fit with one thing changed at a time. This is a check, not a systematic uncertainty. Making B<sup>+</sup> and B<sup>−</sup> share one background slope moves A<sub>raw</sub> the most, and nothing says their backgrounds should have the same shape, so I keep them separate.</p>
+  <p>How much do my choices matter? Here is the same fit with one thing changed at a time. This is a check, not a systematic uncertainty. Making B<sup>+</sup> and B<sup>−</sup> share one background slope moves A<sub>raw</sub> the most. I keep them separate because the data prefer it: sharing the slope raises the χ² by <span data-value="derived.shared_slope_dchi2" data-digits="1">9.1</span> for one parameter fewer, about a 3σ preference.</p>
   <figure class="wide" id="figure-4">
     <div class="plot"><svg data-variations role="img" aria-label="A raw for the nominal fit and six variations, with error bars"></svg></div>
     <figcaption>Figure 4. A<sub>raw</sub> with its statistical uncertainty for each variation, and the fit's p-value. The vertical line is the nominal result. A p-value of 0.0027 is why the signal needs two Gaussians.</figcaption>
@@ -142,9 +142,9 @@
 
 <section id="dalitz" aria-labelledby="dalitz-title">
   <h2 id="dalitz-title">Where the kaons go</h2>
-  <p>Once the masses are fixed, a decay to three particles has two free numbers. Take the invariant mass squared of each K<sup>+</sup>K<sup>−</sup> pair and plot one against the other: every decay lands inside the curve that energy and momentum conservation allow. This is a Dalitz plot. Each point below is one selected candidate under the B peak, <span data-value="peak_window_mev.0" data-digits="0">5,244</span>–<span data-value="peak_window_mev.1" data-digits="0">5,324</span> MeV.</p>
+  <p>The B has no spin, so once the masses are fixed two numbers describe a decay to three particles completely; the rest is only its orientation in space. Take the invariant mass squared of each K<sup>+</sup>K<sup>−</sup> pair and plot one against the other: every decay lands inside the curve that energy and momentum conservation allow. This is a Dalitz plot. Each point below is one selected candidate under the B peak, <span data-value="peak_window_mev.0" data-digits="0">5,244</span>–<span data-value="peak_window_mev.1" data-digits="0">5,324</span> MeV.</p>
   <aside class="note" id="note-6"><span class="note-num">6</span> The two kaons of the same charge can't be told apart, so each candidate is plotted with its lower pair mass on the horizontal axis. That folds the plot along its diagonal.</aside>
-  <p>Particles that live for a moment and decay to K<sup>+</sup>K<sup>−</sup> show up as lines. The φ(1020) makes the dense band along the left edge. The line at <span data-value="derived.d0_m2" data-digits="2">3.48</span> GeV² is the D<sup>0</sup> meson, and the lines at <span data-value="derived.chic0_m2" data-digits="2">11.67</span> GeV² are the χ<sub>c0</sub>, a charm quark bound to its antiquark. Both are B decays through charm, which this analysis keeps because the open-data project gives no window to remove them.<sup class="ref" id="ref-6"><a href="#note-6">6</a></sup></p>
+  <p>Particles that live for a moment and decay to K<sup>+</sup>K<sup>−</sup> show up as narrow bands. The φ(1020) makes the dense band along the left edge. The band at <span data-value="derived.d0_m2" data-digits="2">3.48</span> GeV² is the D<sup>0</sup> meson (a D̄<sup>0</sup> in B<sup>+</sup> decays), and the bands at <span data-value="derived.chic0_m2" data-digits="2">11.67</span> GeV² are the χ<sub>c0</sub>, a charm quark bound to its antiquark. Both are B decays through charm. I keep them: the open-data project suggests removing the D<sup>0</sup> but gives no mass window, and doesn't mention the χ<sub>c0</sub>.<sup class="ref" id="ref-6"><a href="#note-6">6</a></sup></p>
   <figure class="wide" id="figure-6" data-dalitz>
     <div class="controls" role="group" aria-label="Dalitz plot view">
       <fieldset class="toggle">

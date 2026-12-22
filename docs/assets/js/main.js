@@ -24,6 +24,9 @@ function derived(site) {
     width_b: `${fmt(widthB / 10 ** exp, 1)} \u00d7 10${sup(exp)}`,
     d0_m2: (site.pdg.D0.mass / 1000) ** 2,
     chic0_m2: (site.pdg.chi_c0.mass / 1000) ** 2,
+    wide_width: site.fit.parameters.sigma.value * site.fit.parameters.width_ratio.value,
+    n_fit_range: site.fit.counts_plus.reduce((a, b) => a + b, 0) + site.fit.counts_minus.reduce((a, b) => a + b, 0),
+    shared_slope_dchi2: site.variations["Same background slope for both charges"].fval - site.fit.fval,
   };
 }
 
@@ -98,6 +101,7 @@ async function contributions() {
 
 async function main() {
   const binPromise = fetchOk("data/candidates.bin", "bin");
+  binPromise.catch(() => {}); // handled where it is awaited; this only marks it as observed
   let site;
   try {
     site = await fetchOk("data/site.json", "json");

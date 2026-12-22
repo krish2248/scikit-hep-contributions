@@ -3,7 +3,7 @@
 
 import { forEachSelected } from "./data.js";
 import { dalitzBoundary } from "./model.js";
-import { el, fmt, frame, linear, onWidthChange, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
+import { bindHover, el, fmt, frame, linear, onWidthChange, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
 
 let W = 760;
 let H = 620;
@@ -105,6 +105,7 @@ export function initDalitz(root, site, c) {
   }
 
   function drawOverlay() {
+    tip.hide();
     svg.replaceChildren();
     const v = view();
     let cellList = [];
@@ -163,7 +164,7 @@ export function initDalitz(root, site, c) {
     if (v === "asym") {
       note.innerHTML = `Cells of ${CELL} \u00d7 ${CELL} GeV\u00b2 with at least ${MIN_PER_CELL} candidates. Colour: A<sub>raw</sub> in the cell, from blue (more B<sup>+</sup>) through grey to orange (more B<sup>\u2212</sup>), full colour at \u00b140%.`;
       const hit = el("rect", { x: BOX.x, y: BOX.y, width: BOX.w, height: BOX.h, class: "hit" }, svg);
-      hit.addEventListener("pointermove", (ev) => {
+      const show = (ev) => {
         const pt = svgPoint(svg, ev);
         const i = Math.floor(x.invert(pt.x) / CELL);
         const j = Math.floor(y.invert(pt.y) / CELL);
@@ -176,8 +177,8 @@ export function initDalitz(root, site, c) {
           (pt.x / W) * r.width,
           (pt.y / H) * r.height,
         );
-      });
-      hit.addEventListener("pointerleave", () => tip.hide());
+      };
+      bindHover(hit, show, () => tip.hide());
     } else {
       tip.hide();
       const shown = v === "plus" ? nPlus : v === "minus" ? points.length - nPlus : points.length;

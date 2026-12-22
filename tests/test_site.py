@@ -40,6 +40,21 @@ def test_encoding_is_exact_on_the_sample():
     np.testing.assert_allclose(back["m2_low"], window["m2_low"], atol=1 / site.M2_SCALE)
 
 
+@pytest.mark.parametrize("threshold", [round(0.05 * i, 2) for i in range(2, 19)])
+def test_every_slider_threshold_is_exact(threshold):
+    sample = io.read_sample()
+    window = site.window_quantities(sample, "down")
+    back = site.decode(site.encode(_records(window)), len(window["mass"]))
+    k = np.asarray(window["min_prob_k"], dtype=np.float64)
+    pi = np.asarray(window["max_prob_pi"], dtype=np.float64)
+    np.testing.assert_array_equal(
+        back["k_code"] >= round(threshold * site.PROB_SCALE), k > threshold
+    )
+    np.testing.assert_array_equal(
+        back["pi_code"] <= round(threshold * site.PROB_SCALE), pi < threshold
+    )
+
+
 def test_window_quantities_agree_with_the_analysis():
     sample = io.read_sample()
     window = site.window_quantities(sample, "up")

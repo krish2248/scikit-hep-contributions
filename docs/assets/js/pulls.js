@@ -1,7 +1,7 @@
 // Figure 5: pull distributions of the 992 pseudo-experiments that converged. "Replay"
 // drops them into the histogram one at a time, in the order they were generated.
 
-import { el, fmt, frame, linear, onWidthChange, reducedMotion, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
+import { bindHover, el, fmt, frame, linear, onWidthChange, reducedMotion, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
 
 let W = 820;
 let H = 420;
@@ -39,6 +39,7 @@ export function initPulls(root, site) {
     const values = site.toys.pulls[name];
     const n = Math.min(shown, values.length);
     const c = counts(values, n);
+    tip.hide();
     W = widthOf(plotNode, 320, 820);
     H = W < 600 ? 340 : 420;
     const left = W < 600 ? 62 : 78;
@@ -46,7 +47,8 @@ export function initPulls(root, site) {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
     const x = linear([-4, 4], [BOX.x, BOX.x + BOX.w]);
-    const yMax = values.length * 0.25 * 0.3989 * 1.25;
+    // The axis is set by all the pulls, so it stays still while Replay fills it.
+    const yMax = Math.max(values.length * 0.25 * 0.3989, ...counts(values, Infinity)) * 1.2;
     const y = linear([0, yMax], [BOX.y + BOX.h, BOX.y]);
     const bars = el("g", { class: "pull-bars" }, svg);
     c.forEach((v, i) => {
@@ -82,10 +84,10 @@ export function initPulls(root, site) {
     const s = site.toys.summary[name];
     summary.innerHTML =
       `${LABELS[name]}: ${fmt(n)} pulls shown. Over all ${fmt(values.length)}: mean ${fmt(s.mean, 3)} \u00b1 ${fmt(s.mean_err, 3)}, ` +
-      `width ${fmt(s.width, 3)} \u00b1 ${fmt(s.width_err, 3)}. ${site.toys.n_failed} of ${fmt(site.toys.n_toys)} fits did not converge and are left out.`;
+      `width ${fmt(s.width, 3)} \u00b1 ${fmt(s.width_err, 3)}. ${site.toys.n_failed} of ${fmt(site.toys.n_toys)} fits failed (no valid minimum, or an inaccurate covariance matrix) and are left out.`;
 
     const hit = el("rect", { x: BOX.x, y: BOX.y, width: BOX.w, height: BOX.h, class: "hit" }, svg);
-    hit.addEventListener("pointermove", (ev) => {
+    const show = (ev) => {
       const pt = svgPoint(svg, ev);
       const k = Math.floor((x.invert(pt.x) + 4) / 0.25);
       if (k < 0 || k >= c.length) return tip.hide();
@@ -95,8 +97,8 @@ export function initPulls(root, site) {
         (pt.x / W) * r.width,
         (pt.y / H) * r.height,
       );
-    });
-    hit.addEventListener("pointerleave", () => tip.hide());
+    };
+    bindHover(hit, show, () => tip.hide());
   }
 
   function play() {

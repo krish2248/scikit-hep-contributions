@@ -3,7 +3,7 @@
 // changed at a time.
 
 import { chi2, expected, integral } from "./model.js";
-import { el, fmt, frame, linear, onWidthChange, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
+import { bindHover, el, fmt, frame, linear, onWidthChange, svgMath, svgPoint, ticks, tooltip, widthOf } from "./plot.js";
 
 let W = 560;
 const H = 500;
@@ -66,6 +66,7 @@ export function initFit(root, site) {
 
   function draw({ charge, svg, tip }) {
     layout(svg.parentElement);
+    tip.hide();
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
     const counts = charge > 0 ? fit.counts_plus : fit.counts_minus;
@@ -120,9 +121,11 @@ export function initFit(root, site) {
       xCount: 5,
     });
     const name = el("text", { x: MAIN.x + MAIN.w - 16, y: MAIN.y + 34, "text-anchor": "end", class: "panel-name" }, svg);
-    name.innerHTML = isPlus
-      ? "B<tspan baseline-shift='super' font-size='70%'>+</tspan>"
-      : "B<tspan baseline-shift='super' font-size='70%'>\u2212</tspan>";
+    name.innerHTML = svgMath(
+      isPlus
+        ? "B<tspan baseline-shift='super' font-size='70%'>+</tspan>"
+        : "B<tspan baseline-shift='super' font-size='70%'>\u2212</tspan>",
+    );
     const n = signalCount(p, charge);
     const yieldText = el("text", { x: MAIN.x + MAIN.w - 16, y: MAIN.y + 56, "text-anchor": "end", class: "panel-note" }, svg);
     yieldText.textContent = `signal ${fmt(n)}`;
@@ -152,7 +155,8 @@ export function initFit(root, site) {
 
     const hover = el("g", { class: "hover" }, svg);
     const hit = el("rect", { x: MAIN.x, y: MAIN.y, width: MAIN.w, height: RES.y + RES.h - MAIN.y, class: "hit" }, svg);
-    hit.addEventListener("pointermove", (ev) => {
+    tip.onHide = () => hover.replaceChildren();
+    const onPointer = (ev) => {
       const pt = svgPoint(svg, ev);
       const i = Math.min(counts.length - 1, Math.max(0, Math.floor((pt.x - MAIN.x) / (MAIN.w / counts.length))));
       hover.replaceChildren();
@@ -163,11 +167,8 @@ export function initFit(root, site) {
         (x(edges[i]) / W) * r.width,
         (pt.y / H) * r.height,
       );
-    });
-    hit.addEventListener("pointerleave", () => {
-      hover.replaceChildren();
-      tip.hide();
-    });
+    };
+    bindHover(hit, onPointer, () => tip.hide());
   }
 
   update();
@@ -220,7 +221,10 @@ export function initVariations(root, site) {
     const Hv = box.y + box.h + 50;
     svg.setAttribute("viewBox", `0 0 ${Wv} ${Hv}`);
     svg.replaceChildren();
-    const x = linear([-0.075, -0.015], [box.x, box.x + box.w]);
+    const lo = Math.min(...rows.map(([, v]) => v.a_raw - v.a_raw_err));
+    const hi = Math.max(...rows.map(([, v]) => v.a_raw + v.a_raw_err));
+    const pad = (hi - lo) * 0.12;
+    const x = linear([lo - pad, hi + pad], [box.x, box.x + box.w]);
     const nominal = rows[0][1].a_raw;
     el("line", { x1: x(nominal), x2: x(nominal), y1: box.y, y2: box.y + box.h, class: "guide" }, svg);
     rows.forEach(([name, v], i) => {
@@ -239,7 +243,7 @@ export function initVariations(root, site) {
       const pv = el("text", { x: box.x + box.w + 14, y: cy + 5, class: v.p_value < 0.01 ? "row-label bad" : "row-label" }, svg);
       pv.textContent = `p = ${v.p_value < 0.01 ? fmt(v.p_value, 4) : fmt(v.p_value, 2)}`;
     });
-    const t = ticks(-0.07, -0.02, narrow ? 3 : 5);
+    const t = ticks(lo - pad, hi + pad, narrow ? 3 : 5);
     const axis = el("g", { class: "axes" }, svg);
     el("line", { x1: box.x, x2: box.x + box.w, y1: box.y + box.h, y2: box.y + box.h, class: "frame-line" }, axis);
     for (const v of t.values) {
@@ -248,7 +252,7 @@ export function initVariations(root, site) {
       lt.textContent = fmt(v, 2);
     }
     const title = el("text", { x: box.x + box.w, y: box.y + box.h + 40, "text-anchor": "end", class: "axis-title" }, axis);
-    title.innerHTML = "A<tspan baseline-shift='sub' font-size='70%'>raw</tspan>";
+    title.innerHTML = svgMath("A<tspan baseline-shift='sub' font-size='70%'>raw</tspan>");
   }
 
   draw();
