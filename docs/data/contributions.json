@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "date": "2026-12-22",
+    "repository": "scikit-hep/uproot",
+    "number": null,
+    "url": "https://github.com/scikit-hep/uproot/compare/main...krish2248:uproot:krish2248/docs-853-histogram-errors",
+    "title": "Docs: how to write a histogram from existing values and uncertainties (issue 853)",
+    "status": "branch ready, pull request not opened yet"
+  },
+  {
+    "date": "2026-12-22",
+    "repository": "scikit-hep/uproot",
+    "number": null,
+    "url": "https://github.com/scikit-hep/uproot/compare/main...krish2248:uproot:krish2248/docs-build-on-windows",
+    "title": "Docs: make the documentation build on Windows",
+    "status": "branch ready, pull request not opened yet"
+  }
+]

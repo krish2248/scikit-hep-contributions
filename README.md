@@ -106,10 +106,12 @@ selections differ, so close agreement between the two does not confirm my result
 
 ## Contributions log
 
-No pull requests yet.
+Status is as of the date shown.
 
 | Date | Repository | Pull request | What it does | Status |
 |---|---|---|---|---|
+| 2026-12-22 | scikit-hep/uproot | [branch](https://github.com/scikit-hep/uproot/compare/main...krish2248:uproot:krish2248/docs-853-histogram-errors) | Docs: how to write a histogram from existing values and uncertainties (issue 853) | branch ready, pull request not opened yet |
+| 2026-12-22 | scikit-hep/uproot | [branch](https://github.com/scikit-hep/uproot/compare/main...krish2248:uproot:krish2248/docs-build-on-windows) | Docs: make the documentation build on Windows | branch ready, pull request not opened yet |
 
 ## Data
 

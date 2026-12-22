@@ -89,7 +89,7 @@ async function contributions() {
       const li = document.createElement("li");
       const a = document.createElement("a");
       a.href = item.url;
-      a.textContent = `${item.repository} #${item.number}`;
+      a.textContent = item.number ? `${item.repository} #${item.number}` : item.repository;
       li.append(a, `: ${item.title}. ${item.status}, ${item.date}.`);
       list.append(li);
     }
