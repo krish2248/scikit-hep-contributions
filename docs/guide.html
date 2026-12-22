@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A plain-language guide to B± → K±K⁺K⁻</title>
+<meta name="description" content="A guide for newcomers to my analysis of LHCb open data: quarks, the detector, invariant mass, cuts, fitting, uncertainties, matter and antimatter, and the Dalitz plot, in plain words.">
+<meta name="author" content="Krish Soni">
+<meta property="og:title" content="A plain-language guide to B± → K±K⁺K⁻">
+<meta property="og:description" content="What a B meson is, how LHCb sees it, and how I counted B⁺ and B⁻ decays in real collision data. No physics or coding needed.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://krish2248.github.io/scikit-hep-contributions/guide.html">
+<meta property="og:image" content="https://krish2248.github.io/scikit-hep-contributions/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/cmunrm.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+
+<header class="hero guide-hero" id="top">
+  <div class="hero-text">
+    <h1 class="guide-title" aria-label="A plain-language guide to B plus or minus decays to K plus or minus, K plus, K minus">A plain-language guide to <span class="decay">B<sup>±</sup> → K<sup>±</sup>K<sup>+</sup>K<sup>−</sup></span></h1>
+    <p class="lede">For anyone curious about the project, with no physics or coding needed. It starts from atoms and ends at the result, one short step at a time, and explains every figure on the main page.</p>
+    <p class="back"><a href="index.html">Back to the interactive analysis</a></p>
+  </div>
+</header>
+
+<main id="main" class="page guide-page">
+
+<nav class="toc" aria-labelledby="toc-title">
+  <h2 id="toc-title">Contents</h2>
+  <ol>
+    <li><a href="#short">The short version</a></li>
+    <li><a href="#small">The very small</a></li>
+    <li><a href="#machine">The machine</a></li>
+    <li><a href="#units">Units</a></li>
+    <li><a href="#tracks">From tracks to a particle</a></li>
+    <li><a href="#cuts">Picking kaons</a></li>
+    <li><a href="#histograms">Histograms</a></li>
+    <li><a href="#fitting">Fitting</a></li>
+    <li><a href="#uncertainty">Uncertainty and pseudo-experiments</a></li>
+    <li><a href="#antimatter">Matter and antimatter</a></li>
+    <li><a href="#dalitz">The Dalitz plot</a></li>
+    <li><a href="#software">The software</a></li>
+    <li><a href="#numbers">Numbers worth knowing</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#next">Where to go next</a></li>
+  </ol>
+</nav>
+
+<section id="short" aria-labelledby="short-title">
+  <h2 id="short-title">The short version</h2>
+  <p>In 2011 the LHCb experiment at CERN recorded proton collisions at the Large Hadron Collider, at an energy of 7 TeV. Among them it looked for charged B mesons breaking up into three charged particles, and later published 8,556,118 possible examples, called <dfn>candidates</dfn>, as open data that anyone can download. Some of them are the decay this project is about: a B meson breaking up into three lighter particles called kaons.</p>
+  <p>I analysed them with free Python tools from the Scikit-HEP project, in four steps:</p>
+  <ol>
+    <li>For each candidate, work out the mass of whatever produced its three tracks.</li>
+    <li>Keep only the candidates whose tracks look like kaons.</li>
+    <li>Count the real decays by fitting a curve to the masses, for the B<sup>+</sup> and for its antimatter partner, the B<sup>−</sup>.</li>
+    <li>Compare the two counts, and test whether the method and its uncertainties can be trusted.</li>
+  </ol>
+  <p>I found 8,161&nbsp;±&nbsp;106 B<sup>+</sup> decays and 7,485&nbsp;±&nbsp;99 B<sup>−</sup> decays. The difference is 4.3% of their total. That is more than counting luck can explain, but it is not yet a statement about nature, as the section on <a href="#antimatter">matter and antimatter</a> explains.</p>
+
+  <h3>How to use this guide</h3>
+  <p>The sections build on each other, so reading in order works best; if you know some physics, skip ahead. Links such as <a href="index.html#figure-2">Figure 2</a> open the interactive figure on the main page that a section explains. Words in italics are explained where they first appear, and the <a href="#glossary">glossary</a> collects them.</p>
+</section>
+
+<section id="small" aria-labelledby="small-title">
+  <h2 id="small-title">The very small: quarks, mesons and antimatter</h2>
+  <p>Everything around you is made of atoms: a tiny nucleus of protons and neutrons, with electrons around it. Each proton and neutron is in turn made of three smaller particles called <dfn>quarks</dfn>. A proton is two up quarks and one down quark.</p>
+  <p>Quarks come in six types: up, down, strange, charm, bottom and top. Ordinary matter needs only up and down. The heavier ones are made for a moment in high-energy collisions, and soon turn into lighter ones.</p>
+  <p>Every kind of particle has an <dfn>antiparticle</dfn> with the same mass and the opposite electric charge. The electron has the positron, and every quark has an antiquark. Together they make up <dfn>antimatter</dfn>. When a particle meets its antiparticle, the two can annihilate into other particles, such as photons, the particles of light.</p>
+  <p>Quarks are never found alone. Three quarks make particles like the proton, and a quark with an antiquark makes a <dfn>meson</dfn>. Mesons are unstable: they decay into lighter particles within a tiny fraction of a second. This project involves these:</p>
+
+  <div class="table-scroll" role="region" aria-label="Quark contents" tabindex="0">
+    <table class="data-table">
+      <caption>What the particles in this project are made of. Charge is in units of the proton's charge.</caption>
+      <thead><tr><th scope="col">Particle</th><th scope="col">Made of</th><th scope="col">Charge</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">B<sup>+</sup></th><td>an up quark and an anti-bottom quark</td><td>+1</td></tr>
+        <tr><th scope="row">B<sup>−</sup></th><td>a bottom quark and an anti-up quark</td><td>−1</td></tr>
+        <tr><th scope="row">K<sup>+</sup> (kaon)</th><td>an up quark and an anti-strange quark</td><td>+1</td></tr>
+        <tr><th scope="row">K<sup>−</sup> (kaon)</th><td>a strange quark and an anti-up quark</td><td>−1</td></tr>
+        <tr><th scope="row">π<sup>+</sup> (pion)</th><td>an up quark and an anti-down quark</td><td>+1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The B<sup>+</sup> and B<sup>−</sup> are each other's antiparticles, and so are the K<sup>+</sup> and K<sup>−</sup>. The pion, the lightest meson, matters here because it can be mistaken for a kaon.</p>
+  <p>A B<sup>+</sup> lives for 1.64 picoseconds on average, 1.64 millionths of a millionth of a second. Then its heavy anti-bottom quark changes into lighter quarks and the B<sup>+</sup> breaks up. One of the many ways it can do that, and a rare one, is into three kaons: K<sup>+</sup>K<sup>+</sup>K<sup>−</sup>. The B<sup>−</sup> does the mirror image. So the title reads: a B of either charge decays into a kaon of the same charge plus a K<sup>+</sup>K<sup>−</sup> pair.</p>
+</section>
+
+<section id="machine" aria-labelledby="machine-title">
+  <h2 id="machine-title">The machine: the LHC and the LHCb detector</h2>
+  <aside class="note">LHCb stands for Large Hadron Collider beauty, beauty being another name for the bottom quark. A hadron is any particle made of quarks.</aside>
+  <p>The <dfn>Large Hadron Collider</dfn> (LHC) at CERN, the European laboratory for particle physics near Geneva, is a ring that speeds up two beams of protons in opposite directions and makes them collide. Some of the collision energy turns into new particles, as E = mc² allows. A small fraction of collisions make a B meson.</p>
+  <p>LHCb is one of the LHC's big experiments, built to study particles that contain b quarks. These tend to fly off close to the beam line, so LHCb sits along the beam on one side of the collision point instead of surrounding it.</p>
+  <p>The detector never sees the B itself: it flies about 9 mm on average before decaying, almost straight along the beam, so it never reaches a detector layer. LHCb records the <dfn>tracks</dfn> of the charged particles it decays into: the points where each particle crossed a detector layer, joined into paths by software. The main parts, in the order a particle meets them:</p>
+
+  <dl class="terms">
+    <dt>Vertex detector</dt>
+    <dd>Silicon sensors close to the beam. They measure tracks precisely enough to show that three of them start from a point slightly away from the collision: where a B decayed.</dd>
+    <dt>RICH 1 and RICH 2</dt>
+    <dd>Light is slower in a gas or a transparent solid than in empty space, and a charged particle that outruns it gives off a faint cone of Cherenkov light, a bit like a sonic boom. The cone's angle gives the particle's speed; with its momentum, that gives its mass, which tells a pion from a kaon. RICH stands for Ring Imaging Cherenkov.</dd>
+    <dt>Tracking stations</dt>
+    <dd>Layers before and after the magnet that record where each charged particle passes.</dd>
+    <dt>Dipole magnet</dt>
+    <dd>Bends charged particles, positive ones one way and negative ones the other. Slow particles bend a lot and fast ones only a little, so the bend measures each track's momentum.</dd>
+    <dt>Calorimeters</dt>
+    <dd>Blocks of dense material that stop most particles and measure the energy they leave behind.</dd>
+    <dt>Muon detectors</dt>
+    <dd>At the back, behind thick iron. Muons, heavier cousins of the electron, are almost the only particles that get this far, so a track that reaches these detectors is tagged as a muon.</dd>
+  </dl>
+
+  <figure class="diagram">
+    <div class="diagram-scroll" role="region" aria-label="Sketch of the LHCb detector" tabindex="0">
+      <svg viewBox="0 0 680 340" role="img" aria-label="Sketch of LHCb seen from above. From left to right: the vertex detector around the collision point, RICH 1, a tracking station, the magnet, three tracking stations, RICH 2, the calorimeters and the muon detectors. Three tracks leave a point near the collision; in the magnet the two positive ones bend one way and the negative one the other, and all three stop in the calorimeters.">
+        <line class="beam" x1="8" y1="170" x2="672" y2="170"/>
+        <rect class="part" x="24" y="146" width="44" height="48"/>
+        <rect class="part" x="84" y="118" width="36" height="104"/>
+        <rect class="layer" x="132" y="112" width="8" height="116"/>
+        <rect class="magnet" x="158" y="60" width="112" height="220"/>
+        <rect class="layer" x="288" y="56" width="6" height="228"/>
+        <rect class="layer" x="302" y="56" width="6" height="228"/>
+        <rect class="layer" x="316" y="56" width="6" height="228"/>
+        <rect class="part" x="340" y="50" width="54" height="240"/>
+        <rect class="part" x="414" y="44" width="24" height="252"/>
+        <rect class="part" x="444" y="44" width="40" height="252"/>
+        <rect class="layer" x="512" y="40" width="8" height="260"/>
+        <rect class="layer" x="540" y="40" width="8" height="260"/>
+        <rect class="layer" x="568" y="40" width="8" height="260"/>
+        <rect class="layer" x="596" y="40" width="8" height="260"/>
+
+        <line class="flight" x1="40" y1="170" x2="54" y2="166"/>
+        <path class="track" d="M54,166 L158,147.3 Q214,137.2 270,118.2 L462,52.9"/>
+        <path class="track" d="M54,166 L158,157.7 Q214,153.2 270,144.2 L462,113.5"/>
+        <path class="track-neg" d="M54,166 L158,178.5 Q214,185.2 270,203.1 L462,264.5"/>
+        <circle class="vtx" cx="40" cy="170" r="3"/>
+        <circle class="vtx" cx="54" cy="166" r="3"/>
+
+        <text class="lbl" x="214" y="86" text-anchor="middle">Magnet</text>
+        <line class="leader" x1="102" y1="30" x2="102" y2="118"/>
+        <text class="lbl" x="102" y="24" text-anchor="middle">RICH 1</text>
+        <line class="leader" x1="367" y1="30" x2="367" y2="50"/>
+        <text class="lbl" x="367" y="24" text-anchor="middle">RICH 2</text>
+        <text class="lbl" x="558" y="24" text-anchor="middle">Muon detectors</text>
+        <line class="leader" x1="46" y1="194" x2="46" y2="312"/>
+        <text class="lbl" x="10" y="330">Vertex detector</text>
+        <line class="leader" x1="136" y1="228" x2="200" y2="312"/>
+        <line class="leader" x1="305" y1="284" x2="264" y2="312"/>
+        <text class="lbl" x="232" y="330" text-anchor="middle">Tracking stations</text>
+        <line class="leader" x1="449" y1="296" x2="449" y2="312"/>
+        <text class="lbl" x="449" y="330" text-anchor="middle">Calorimeters</text>
+      </svg>
+    </div>
+    <figcaption>LHCb seen from above, simplified and not to scale, with the beam along the dashed line. A B made at the collision point (first dot) decays a short way along (second dot). Its tracks bend in the magnet, positive (solid) one way and negative (dashed) the other, and stop in the calorimeters.</figcaption>
+  </figure>
+
+  <p>The data come in two files, one for each direction of the magnet's field. LHCb reverses the field from time to time so that effects which depend on the bending direction partly cancel.</p>
+</section>
+
+<section id="units" aria-labelledby="units-title">
+  <h2 id="units-title">Units: electronvolts, and why c = 1</h2>
+  <p>Particle physicists measure energy in <dfn>electronvolts</dfn> (eV). One electronvolt is the energy an electron gains when it crosses a voltage of 1 volt: very little by everyday standards. The prefixes are the usual ones:</p>
+  <ul>
+    <li>1 MeV (mega-electronvolt) is a million eV.</li>
+    <li>1 GeV (giga-electronvolt) is 1,000 MeV.</li>
+    <li>1 TeV (tera-electronvolt) is 1,000 GeV. The LHC's collisions in 2011 had 7 TeV.</li>
+  </ul>
+  <p>Einstein's E = mc² says that mass is a form of energy, so masses can be given in energy units too. Physicists go one step further and pick units in which the speed of light, c, is exactly 1. Then E = mc² becomes E = m, and mass, energy and momentum all share one unit: MeV or GeV. (Strictly, a mass is in MeV/c² and a momentum in MeV/c, but everyone drops the c.)</p>
+  <p>A proton's mass is 938.27 MeV, just under 1 GeV. Here are the particles in this project:</p>
+
+  <div class="table-scroll" role="region" aria-label="Particle masses" tabindex="0">
+    <table class="data-table">
+      <caption>Masses from the Particle Data Group (PDG), via the particle package. An antiparticle has the same mass.</caption>
+      <thead><tr><th scope="col">Particle</th><th scope="col" class="num">Mass (MeV)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pion, π<sup>+</sup></th><td class="num">139.570</td></tr>
+        <tr><th scope="row">Kaon, K<sup>+</sup></th><td class="num">493.677</td></tr>
+        <tr><th scope="row">Proton</th><td class="num">938.27</td></tr>
+        <tr><th scope="row">B meson, B<sup>+</sup></th><td class="num">5,279.41</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Three kaons weigh less than 1,500 MeV together, so when a B turns into three kaons, most of its mass becomes their energy of motion.</p>
+</section>
+
+<section id="tracks" aria-labelledby="tracks-title">
+  <h2 id="tracks-title">From tracks to a particle</h2>
+  <p>From the bend in the magnet, LHCb works out each track's <dfn>momentum</dfn>: how much motion it carries, and in which direction. Picture it as an arrow with three parts: sideways, up and down, and along the beam.</p>
+  <p>Energy <i>E</i>, momentum <i>p</i> and mass <i>m</i> are tied together by one rule. With c = 1 it reads</p>
+  <p class="equation"><i>E</i><sup>2</sup> = <i>p</i><sup>2</sup> + <i>m</i><sup>2</sup></p>
+  <p>This is Pythagoras' theorem in disguise: momentum and mass are the two short sides of a right triangle, and energy is the long side. At rest, energy equals mass. When the momentum is much bigger than the mass, the energy is only a little more than the momentum.</p>
+
+  <figure class="diagram">
+    <svg class="scale-text" viewBox="0 0 520 330" role="img" aria-label="Two right triangles. In the first, the momentum p and the mass m are the short sides and the energy E is the long side, so E squared equals p squared plus m squared. The second is drawn to scale for a B with a momentum of about 96.7 GeV and a mass of 5.28 GeV: the triangle is a thin sliver and E is barely longer than p.">
+      <text class="lbl-muted" x="30" y="26">The rule</text>
+      <line class="leg" x1="30" y1="170" x2="250" y2="170"/>
+      <line class="leg" x1="250" y1="170" x2="250" y2="56"/>
+      <line class="hyp" x1="30" y1="170" x2="250" y2="56"/>
+      <path class="corner" d="M238,170 L238,158 L250,158"/>
+      <text class="var" x="140" y="200" text-anchor="middle">p</text>
+      <text class="var" x="262" y="120">m</text>
+      <text class="var" x="128" y="100" text-anchor="middle">E</text>
+      <text class="eq" x="300" y="100">E² = p² + m²</text>
+      <text class="lbl-muted" x="300" y="136">p: momentum</text>
+      <text class="lbl-muted" x="300" y="160">m: mass</text>
+      <text class="lbl-muted" x="300" y="184">E: energy</text>
+
+      <text class="lbl-muted" x="30" y="234">To scale, for a B with the average momentum</text>
+      <line class="leg" x1="30" y1="290" x2="410" y2="290"/>
+      <line class="leg" x1="410" y1="290" x2="410" y2="269.3"/>
+      <line class="hyp" x1="30" y1="290" x2="410" y2="269.3"/>
+      <path class="corner" d="M402,290 L402,282 L410,282"/>
+      <text class="lbl" x="220" y="318" text-anchor="middle"><tspan font-style="italic">p</tspan> ≈ 96.7 GeV</text>
+      <text class="lbl" x="410" y="258" text-anchor="end"><tspan font-style="italic">m</tspan> = 5.28 GeV</text>
+      <text class="var" x="196" y="272" text-anchor="middle">E</text>
+    </svg>
+    <figcaption>Top: the rule. Bottom: to scale for a B with the average momentum of the candidates under the peak, about 96.7 GeV. Its mass, 5.28 GeV, is the short side; the energy is barely longer than the momentum.</figcaption>
+  </figure>
+
+  <h3>Adding up the kaons</h3>
+  <aside class="note">Σ, the Greek capital letter sigma, means "add them all up". |Σ<i>p</i>| is the length of the arrow you get by adding the three momentum arrows tip to tail.</aside>
+  <p>When the B decays, the three kaons together carry all of its energy and all of its momentum. So add the three energies, add the three momentum arrows, and apply the same rule to the totals:</p>
+  <p class="equation"><i>m</i><sup>2</sup> = (Σ<i>E</i>)<sup>2</sup> − |Σ<i>p</i>|<sup>2</sup></p>
+  <p>The answer is the <dfn>invariant mass</dfn>: the mass of whatever produced the three tracks. It is "invariant" because everyone gets the same answer, however fast the B was moving past them. For a real B it comes out close to 5,279 MeV; for three unrelated tracks it can be anything.</p>
+  <p>The two totals are huge compared with the mass and differ by less than 1%: between 0.03% and 0.84% for the 60 candidates Figure 1 shows. The B mass lives in that small difference, so every momentum must be measured precisely.</p>
+
+  <h3>Why the mass you assume matters</h3>
+  <p>The detector measures momentum, not energy. To get a track's energy you have to assume its mass, the <dfn>mass hypothesis</dfn>. I assume every track is a kaon, 493.677 MeV. If a track was really a lighter pion, this gives it energy it never had, and the total mass comes out too high. Giving real kaons the pion's mass makes it too low.</p>
+  <div class="try">
+    <p><span class="lead">On the main page.</span> <a href="index.html#figure-1">Figure 1</a> shows one real candidate: its three tracks, the two sums, and the mass they give. Switch the tracks from kaon to pion and the answer falls well below the B mass. "Show another candidate" steps through 60 of them.</p>
+  </div>
+</section>
+
+<section id="cuts" aria-labelledby="cuts-title">
+  <h2 id="cuts-title">Picking kaons</h2>
+  <p>Most of the 8,556,118 candidates are not the decay I want. Some are chance combinations of three tracks; others are B decays into other particles, such as pions.</p>
+  <p>Nothing in the detector says for certain that a track <em>is</em> a kaon. Instead, LHCb's particle identification, mostly the two RICH detectors, gives every track two scores between 0 and 1, roughly probabilities: ProbK, how likely it is to be a kaon, and ProbPi, how likely it is to be a pion. The muon detectors add a yes-or-no muon flag.</p>
+  <p>A <dfn>cut</dfn> is a rule that keeps or throws away a candidate. I use the example selection of the LHCb open-data project: all three tracks must have ProbK above 0.5 and ProbPi below 0.5, and none may be tagged as a muon. Only 23,895 candidates pass, 0.28% of them.</p>
+  <p>Choosing cuts is a trade-off. Tight cuts give a clean sample but lose real decays; loose cuts keep more real decays but let in more <dfn>background</dfn>, the candidates you don't want. It is like a spam filter: too strict and real emails go to spam, too loose and spam reaches your inbox.</p>
+  <div class="try">
+    <p><span class="lead">On the main page.</span> In <a href="index.html#figure-2">Figure 2</a> you move the cuts, and the B<sup>+</sup> and B<sup>−</sup> mass histograms refill in your browser from 244,789 candidates. Loosen the cuts and look for two things:</p>
+    <ul>
+      <li>A shoulder on the high-mass side of the peak: B decays with a pion among the three tracks. Given the kaon's mass, the pion makes the total too high.</li>
+      <li>A slope below 5,200 MeV: B decays in which a particle was missed (one with no electric charge leaves no track, for example). Its energy is missing from the sum, so the mass comes out too low. That is why the fit starts at 5,200 MeV.</li>
+    </ul>
+    <p>The spectrum stops at 5,050 MeV because the files contain no candidate below it. At my cuts, 22,056 selected candidates lie in the range shown, 5,000 to 5,800 MeV. The box in the corner gives the entries, mean and spread, in the style of ROOT, CERN's data-analysis program.</p>
+  </div>
+</section>
+
+<section id="histograms" aria-labelledby="histograms-title">
+  <h2 id="histograms-title">Histograms: counting in bins</h2>
+  <p>A <dfn>histogram</dfn> is the simplest way to look at thousands of numbers at once. Split the range of values into equal slices, called <dfn>bins</dfn>, count how many values fall into each, and draw a bar for every bin. Here the values are the candidates' masses, and the fit uses bins 4 MeV wide between 5,200 and 5,600 MeV.</p>
+  <aside class="note">4 × 10<sup>−10</sup> is short for 0.0000000004: a 4 in the tenth place after the decimal point.</aside>
+  <p>Every B has the same mass, so real decays pile up into a <dfn>peak</dfn> near 5,280 MeV. The peak is not a thin spike, because every momentum is measured with a small error that smears each mass a little. The width of the peak's core, 15.7 MeV, comes from the detector's resolution; about a quarter of the decays are measured less well and spread over a wider 27 MeV. The B's own natural spread in mass, about 4 × 10<sup>−10</sup> MeV, is far too small to see.</p>
+  <p>Candidates that are not the decay I want, mostly chance combinations of three unrelated tracks, spread smoothly over the whole range and form a gently sloping floor under the peak. The job is to count how many candidates sit in the peak above that floor.</p>
+
+  <figure class="diagram">
+    <svg class="scale-text" viewBox="0 0 480 300" role="img" aria-label="Sketch of a histogram of candidate masses from 5,200 to 5,600 MeV. A tall, narrow peak near 5,280 MeV stands on a low floor of background that slopes gently down from left to right; the background is shaded grey and continues under the peak.">
+      <path class="bkg" d="M64.0,226 L64.0,172.9 L73.5,172.9 L73.5,174.5 L83.0,174.5 L83.0,176.1 L92.5,176.1 L92.5,177.5 L102.0,177.5 L102.0,179.0 L111.5,179.0 L111.5,180.4 L121.0,180.4 L121.0,181.8 L130.5,181.8 L130.5,183.1 L140.0,183.1 L140.0,184.4 L149.5,184.4 L149.5,185.6 L159.0,185.6 L159.0,186.8 L168.5,186.8 L168.5,188.0 L178.0,188.0 L178.0,189.1 L187.5,189.1 L187.5,190.2 L197.0,190.2 L197.0,191.3 L206.5,191.3 L206.5,192.3 L216.0,192.3 L216.0,193.3 L225.5,193.3 L225.5,194.3 L235.0,194.3 L235.0,195.2 L244.5,195.2 L244.5,196.2 L254.0,196.2 L254.0,197.1 L263.5,197.1 L263.5,197.9 L273.0,197.9 L273.0,198.8 L282.5,198.8 L282.5,199.6 L292.0,199.6 L292.0,200.4 L301.5,200.4 L301.5,201.1 L311.0,201.1 L311.0,201.9 L320.5,201.9 L320.5,202.6 L330.0,202.6 L330.0,203.3 L339.5,203.3 L339.5,204.0 L349.0,204.0 L349.0,204.6 L358.5,204.6 L358.5,205.3 L368.0,205.3 L368.0,205.9 L377.5,205.9 L377.5,206.5 L387.0,206.5 L387.0,207.1 L396.5,207.1 L396.5,207.6 L406.0,207.6 L406.0,208.2 L415.5,208.2 L415.5,208.7 L425.0,208.7 L425.0,209.2 L434.5,209.2 L434.5,209.7 L444.0,209.7 L444.0,226 Z"/>
+      <path class="outline" d="M64.0,226 L64.0,172.5 L73.5,172.5 L73.5,173.4 L83.0,173.4 L83.0,173.6 L92.5,173.6 L92.5,171.6 L102.0,171.6 L102.0,162.2 L111.5,162.2 L111.5,133.4 L121.0,133.4 L121.0,79.6 L130.5,79.6 L130.5,29.6 L140.0,29.6 L140.0,30.9 L149.5,30.9 L149.5,83.4 L159.0,83.4 L159.0,139.8 L168.5,139.8 L168.5,171.1 L178.0,171.1 L178.0,183.1 L187.5,183.1 L187.5,187.7 L197.0,187.7 L197.0,190.2 L206.5,190.2 L206.5,191.9 L216.0,191.9 L216.0,193.2 L225.5,193.2 L225.5,194.2 L235.0,194.2 L235.0,195.2 L244.5,195.2 L244.5,196.2 L254.0,196.2 L254.0,197.1 L263.5,197.1 L263.5,197.9 L273.0,197.9 L273.0,198.8 L282.5,198.8 L282.5,199.6 L292.0,199.6 L292.0,200.4 L301.5,200.4 L301.5,201.1 L311.0,201.1 L311.0,201.9 L320.5,201.9 L320.5,202.6 L330.0,202.6 L330.0,203.3 L339.5,203.3 L339.5,204.0 L349.0,204.0 L349.0,204.6 L358.5,204.6 L358.5,205.3 L368.0,205.3 L368.0,205.9 L377.5,205.9 L377.5,206.5 L387.0,206.5 L387.0,207.1 L396.5,207.1 L396.5,207.6 L406.0,207.6 L406.0,208.2 L415.5,208.2 L415.5,208.7 L425.0,208.7 L425.0,209.2 L434.5,209.2 L434.5,209.7 L444.0,209.7 L444.0,226"/>
+      <path class="axis" d="M64,20 L64,226 L444,226"/>
+      <line class="tick" x1="64" y1="226" x2="64" y2="232"/>
+      <line class="tick" x1="159" y1="226" x2="159" y2="232"/>
+      <line class="tick" x1="254" y1="226" x2="254" y2="232"/>
+      <line class="tick" x1="349" y1="226" x2="349" y2="232"/>
+      <line class="tick" x1="444" y1="226" x2="444" y2="232"/>
+      <text class="tick-label" x="64" y="252" text-anchor="middle">5,200</text>
+      <text class="tick-label" x="159" y="252" text-anchor="middle">5,300</text>
+      <text class="tick-label" x="254" y="252" text-anchor="middle">5,400</text>
+      <text class="tick-label" x="349" y="252" text-anchor="middle">5,500</text>
+      <text class="tick-label" x="444" y="252" text-anchor="middle">5,600</text>
+      <text class="axis-title" x="254" y="288" text-anchor="middle">Mass of the three tracks (MeV)</text>
+      <text class="axis-title" transform="translate(26,123) rotate(-90)" text-anchor="middle">Candidates per bin</text>
+      <text class="lbl" x="160" y="52">Peak: the B decays</text>
+      <text class="lbl" x="300" y="190">Background</text>
+    </svg>
+    <figcaption>A sketch, not the real data: a peak of signal on a sloping floor of background (grey), which continues under the peak. With my cuts the real background is much lower than drawn here; <a href="index.html#figure-2">Figure 2</a> and <a href="index.html#figure-3">Figure 3</a> show the real thing.</figcaption>
+  </figure>
+</section>
+
+<section id="fitting" aria-labelledby="fitting-title">
+  <h2 id="fitting-title">Fitting: a model with knobs</h2>
+  <p>To count the decays in the peak, I describe the histogram with a <dfn>model</dfn>: a formula that predicts how many candidates each bin should hold. Its adjustable settings are called <dfn>parameters</dfn>; think of them as knobs.</p>
+  <ul>
+    <li>The peak is a <dfn>Gaussian</dfn>, the familiar bell curve, with a knob for its centre (the mean, μ) and one for its width (σ). In fact it is two Gaussians with one centre, for reasons explained below, which adds two more knobs.</li>
+    <li>The background is an exponential, a smooth, steadily falling curve, with a knob for its slope.</li>
+    <li>Each part has a knob for its size: how many signal decays, and how many background candidates.</li>
+  </ul>
+  <p>I fit the B<sup>+</sup> and B<sup>−</sup> histograms at the same time. They share the peak's shape, because one detector measured both, but each has its own background. One knob is A<sub>raw</sub>, the asymmetry between the two counts, so the fit gives its uncertainty directly. Ten knobs in all.</p>
+
+  <h3>The likelihood</h3>
+  <p>For any setting of the knobs, the model predicts a count in every bin. Real counts scatter around that by chance, the way ten coin tosses don't always give five heads. The <dfn>likelihood</dfn> asks: with the knobs set like this, how probable are the counts I actually saw? The best fit is the setting that makes them most probable.</p>
+
+  <h3>The minimiser</h3>
+  <p>With ten knobs, a <dfn>minimiser</dfn> does the search. It turns the knobs a step at a time, always downhill on a score of how badly the model fits, until no small change helps, like finding the bottom of a valley in fog by feeling the slope. I use MIGRAD, the main method of MINUIT, a minimiser written at CERN, through iminuit, its Python version.</p>
+
+  <figure class="diagram">
+    <svg class="scale-text" viewBox="0 0 480 300" role="img" aria-label="Sketch of the fit's score against the setting of one knob: a U-shaped valley. Three open dots step down the left side towards a filled dot at the bottom, the best fit. A dashed line one unit above the bottom cuts the valley at two points; the distance from the best fit to either point is the uncertainty.">
+      <path class="axis" d="M50,20 L50,226 L450,226"/>
+      <text class="axis-title" transform="translate(24,123) rotate(-90)" text-anchor="middle">How far off (χ²)</text>
+      <text class="axis-title" x="250" y="292" text-anchor="middle">Setting of one knob</text>
+      <polyline class="curve" points="70,30.0 80,47.3 90,63.6 100,78.9 110,93.2 120,106.5 130,118.9 140,130.2 150,140.6 160,150.0 170,158.4 180,165.8 190,172.2 200,177.7 210,182.1 220,185.6 230,188.0 240,189.5 250,190.0 260,189.5 270,188.0 280,185.6 290,182.1 300,177.7 310,172.2 320,165.8 330,158.4 340,150.0 350,140.6 360,130.2 370,118.9 380,106.5 390,93.2 400,78.9 410,63.6 420,47.3 430,30.0"/>
+      <line class="guide-line" x1="140" y1="165" x2="380" y2="165"/>
+      <line class="drop" x1="178.8" y1="165" x2="178.8" y2="226"/>
+      <line class="drop" x1="321.2" y1="165" x2="321.2" y2="226"/>
+      <circle class="step-dot" cx="100" cy="78.9" r="5"/>
+      <circle class="step-dot" cx="160" cy="150" r="5"/>
+      <circle class="step-dot" cx="215" cy="184" r="5"/>
+      <circle class="best" cx="250" cy="190" r="5.5"/>
+      <text class="lbl" x="116" y="62">Steps downhill</text>
+      <text class="lbl" x="250" y="217" text-anchor="middle">Best fit</text>
+      <text class="lbl" x="386" y="171">1 higher</text>
+      <line class="arrow" x1="181" y1="242" x2="319" y2="242"/>
+      <path class="arrow" d="M187,238 L180,242 L187,246"/>
+      <path class="arrow" d="M313,238 L320,242 L313,246"/>
+      <text class="lbl-muted" x="250" y="266" text-anchor="middle">± one uncertainty</text>
+    </svg>
+    <figcaption>A sketch of the score against one knob. The minimiser steps downhill to the lowest point. How steeply the valley rises there sets the uncertainty: roughly, the knob can move by one uncertainty before the score goes up by 1, with the other knobs re-adjusting.</figcaption>
+  </figure>
+
+  <h3>How good is the fit?</h3>
+  <p>The score is called χ² (chi-squared). Roughly, it adds up, over all bins, the squared difference between data and model, each divided by the scatter chance alone would give; iminuit's version comes from the likelihood. A good model scores about its number of <dfn>degrees of freedom</dfn>, the number of bins minus the number of knobs: here 200 − 10 = 190. My fit scores χ² = 188.0.</p>
+  <p>The <dfn>p-value</dfn> asks: if the model were right, how often would chance alone give a fit at least this bad? Mine is p = 0.53, about half the time: nothing suspicious. A single Gaussian for the peak gives p = 0.0027, less than 3 times in 1,000, so it is probably the wrong shape. I use two Gaussians with one centre, a narrow core and a wider one, because the detector measures some candidates better than others.</p>
+  <div class="try">
+    <p><span class="lead">On the main page.</span> <a href="index.html#figure-3">Figure 3</a> shows the fit: data as points, the model as a line, its signal part dashed and its background grey. The bars below each panel show how far each bin is from the model in units of its expected scatter; they should hover around zero. Then try to beat MIGRAD: four sliders move four of the ten knobs, and χ² updates as you go. If MIGRAD did its job, you can get close to its minimum but not below it.</p>
+    <p><a href="index.html#figure-4">Figure 4</a> repeats the fit with one choice changed at a time. Making B<sup>+</sup> and B<sup>−</sup> share one background slope moves A<sub>raw</sub> the most, to −0.0489. I keep them separate because the data prefer it: sharing the slope makes χ² worse by 9.1 for one knob fewer, about a 3σ preference.</p>
+  </div>
+</section>
+
+<section id="uncertainty" aria-labelledby="uncertainty-title">
+  <h2 id="uncertainty-title">Uncertainty and pseudo-experiments</h2>
+  <p>A<sub>raw</sub> = −0.0433&nbsp;±&nbsp;0.0085 means: if the whole experiment could be repeated many times with new collisions, the answers would scatter around the true value by about 0.0085, and land within that distance of it about two times in three.</p>
+  <p>This is the <dfn>statistical uncertainty</dfn>. It comes from the limited number of decays: a count of random events typically wobbles by about its square root, so a count of 10,000 wobbles by about 100. It leaves out <dfn>systematic</dfn> effects, errors from the method itself, such as the choice of model. A real measurement estimates those too; this project does not.</p>
+
+  <h3>Testing the uncertainties</h3>
+  <p>An uncertainty is a claim, and claims can be tested. I can't rerun LHCb's 2011 data-taking, but I can simulate it: take the fitted model as the truth and make fake data from it, with a random count in every bin, scattered around the model's expected value just as real counts are. That is one <dfn>pseudo-experiment</dfn>, or toy. I fitted 1,000 of them exactly as I fitted the real data. Eight failed, meaning the minimiser found no valid minimum or couldn't work out trustworthy uncertainties, and I left them out.</p>
+  <p>The <dfn>pull</dfn> of each fit is (fitted value − true value) / uncertainty. If the fit has no bias and its uncertainties are right, the pulls form a bell curve with mean 0 and width 1. A width of 1.2 would mean the uncertainties are about 20% too small.</p>
+  <p>For A<sub>raw</sub> the pulls have mean −0.014&nbsp;±&nbsp;0.032, consistent with zero, and width 1.000&nbsp;±&nbsp;0.022. For all three quantities, A<sub>raw</sub>, N(B<sup>+</sup>) and N(B<sup>−</sup>), the widths are between 1.00 and 1.01.</p>
+  <p>There is a limit. The fake data come from the model itself, so this tests the fitting procedure, not the model: a model that was wrong for the real data would pass too. Catching that is the job of the p-value and of the checks in Figure 4.</p>
+  <div class="try">
+    <p><span class="lead">On the main page.</span> <a href="index.html#figure-5">Figure 5</a> shows the pulls against a bell curve of mean 0 and width 1. "Replay the fits" adds them one by one, so you can watch the bell shape build up.</p>
+  </div>
+</section>
+
+<section id="antimatter" aria-labelledby="antimatter-title">
+  <h2 id="antimatter-title">Matter and antimatter</h2>
+  <aside class="note">C stands for charge conjugation: swapping every particle for its antiparticle. P stands for parity: swapping left and right, as in a mirror.</aside>
+  <p>Swap every particle in a process for its antiparticle, then look at the result in a mirror: physicists call this combined swap CP. If nature did not care about CP, a B<sup>−</sup> would decay into K<sup>−</sup>K<sup>+</sup>K<sup>−</sup> exactly as often as a B<sup>+</sup> decays into K<sup>+</sup>K<sup>+</sup>K<sup>−</sup>. Nature does care, a little: this is <dfn>CP violation</dfn>. Matter and antimatter are not perfect mirror images.</p>
+  <p>Why it matters: the universe today is made almost entirely of matter. If matter and antimatter were perfect mirror images, it is hard to see how one could have won. CP violation is one of the ingredients needed to explain it. The Standard Model, the theory of all known particles, contains some, but far too little to explain how much matter there is. So physicists look for more, and B decays are one place to look.</p>
+
+  <h3>The raw asymmetry</h3>
+  <p>What I measure is the <dfn>raw asymmetry</dfn>, where N<sup>−</sup> and N<sup>+</sup> are the numbers of B<sup>−</sup> and B<sup>+</sup> decays:</p>
+  <p class="equation">A<sub>raw</sub> = (N<sup>−</sup> − N<sup>+</sup>) / (N<sup>−</sup> + N<sup>+</sup>)</p>
+  <p>With my counts that is (7,485 − 8,161) / (7,485 + 8,161) ≈ −0.043. The fit gives it directly as A<sub>raw</sub> = −0.0433&nbsp;±&nbsp;0.0085: fewer B<sup>−</sup> than B<sup>+</sup>, by about five times the statistical uncertainty, so not a fluke of counting.</p>
+
+  <h3>Why the raw number is not the CP asymmetry</h3>
+  <p>Two other effects hide inside A<sub>raw</sub>:</p>
+  <ul>
+    <li><strong>Production.</strong> The LHC collides protons, which are matter, so B<sup>+</sup> and B<sup>−</sup> need not be made equally often in the first place.</li>
+    <li><strong>Detection.</strong> A K<sup>−</sup> and a K<sup>+</sup> interact differently with the material of the detector, so the detector does not find them equally well.</li>
+  </ul>
+  <p>This project corrects for neither. It also keeps decays that pass through charm particles (see the <a href="#dalitz">next section</a>), of which the open-data project suggests removing the D<sup>0</sup> ones but gives no mass window.</p>
+  <p>LHCb measured this decay with the same 2011 data and corrected for both effects using a reference decay, B<sup>±</sup> → <span class="nowrap">J/ψK<sup>±</sup></span>, whose CP asymmetry is known to be tiny. Their result is</p>
+  <p class="equation">A<sub>CP</sub> = −0.043 ±&nbsp;0.009 ±&nbsp;0.003 ±&nbsp;0.007</p>
+  <p>where the three uncertainties are statistical, systematic, and from the reference decay. It was the first evidence of an inclusive CP asymmetry in charmless three-body B decays: "inclusive" means over the whole decay, "charmless" means no charm quark is involved, and "evidence" is physicists' word for a strong result short of a discovery.</p>
+  <p>The two numbers agree closely. But theirs is corrected, mine is not, and the selections differ, so the agreement does not confirm my result.</p>
+</section>
+
+<section id="dalitz" aria-labelledby="dalitz-title">
+  <h2 id="dalitz-title">The Dalitz plot</h2>
+  <p>A decay into three particles holds more than one mass: it also says how the B's energy was shared between the three kaons. The B has no spin, so once the masses are known, two numbers describe the sharing completely; everything else only says which way the decay pointed.</p>
+  <aside class="note">The two kaons with the same charge can't be told apart, so each candidate is plotted with its lower pair mass on the horizontal axis. That folds the plot along its diagonal.</aside>
+  <p>The usual two numbers are the invariant masses squared of the two K<sup>+</sup>K<sup>−</sup> pairs: the kaon with the odd charge out, paired with each of the other two. Plot one against the other, one dot per candidate, and you have a <dfn>Dalitz plot</dfn>, named after the physicist Richard Dalitz. Masses squared are in GeV²: the φ(1020), for example, weighs 1,019.46 MeV, or 1.01946 GeV, which squared is 1.04 GeV².</p>
+  <p>Energy and momentum conservation keep the dots inside a curved outline, the <dfn>kinematic boundary</dfn>. If the kaons came out with no preference, the dots would fill it evenly. They don't.</p>
+
+  <h3>Resonances make bands</h3>
+  <p>Often the B first decays into a kaon and a short-lived particle, a <dfn>resonance</dfn>, which then decays into K<sup>+</sup>K<sup>−</sup>. That pair's mass is then always the resonance's mass, so these decays line up along a narrow band, as wide as the detector's resolution and the resonance's own spread in mass. Three show up here:</p>
+  <ul>
+    <li>The φ(1020), a meson made of a strange quark and its antiquark: the dense band along the left edge, at 1.04 GeV².</li>
+    <li>The D<sup>0</sup> meson (a D̄<sup>0</sup> in B<sup>+</sup> decays), which contains a charm quark: a band at 3.48 GeV² on the horizontal, lower-pair axis.</li>
+    <li>The χ<sub>c0</sub> (said "chi-c-zero"), a charm quark bound to its antiquark: bands at 11.67 GeV² on both axes.</li>
+  </ul>
+  <p>The D<sup>0</sup> and χ<sub>c0</sub> bands are B decays through charm. A measurement of charmless decays would remove them. I keep them: the open-data project suggests removing the D<sup>0</sup> but gives no mass window, and doesn't mention the χ<sub>c0</sub>.</p>
+  <p>LHCb found that the CP asymmetry of this decay is not spread evenly over the Dalitz plot: larger asymmetries sit in localised regions of it.</p>
+  <div class="try">
+    <p><span class="lead">On the main page.</span> <a href="index.html#figure-6">Figure 6</a> is the Dalitz plot of the selected candidates under the peak, with the boundary and the resonance lines, for B<sup>+</sup>, B<sup>−</sup> or both. The asymmetry view colours coarse cells blue where there are more B<sup>+</sup> and orange where there are more B<sup>−</sup>. Background is included and nothing is corrected: a picture, not a measurement.</p>
+  </div>
+</section>
+
+<section id="software" aria-labelledby="software-title">
+  <h2 id="software-title">The software</h2>
+  <p>Everything runs in Python, a programming language widely used in data science. The physics-specific parts come from Scikit-HEP, a community project of Python packages for particle physics (HEP stands for high-energy physics). Each package does one job:</p>
+  <dl class="terms">
+    <dt>uproot</dt>
+    <dd>Reads ROOT files, CERN's standard data format, in pure Python, without installing ROOT itself, even over the internet. I read only 21 of the 26 columns in the files (physicists call them branches), a chunk at a time, over HTTPS.</dd>
+    <dt>awkward</dt>
+    <dd>Arrays whose rows can differ in length, for data such as collisions that each produce a different number of particles.</dd>
+    <dt>vector</dt>
+    <dd>Four-vectors: a particle's energy and its three momentum parts, kept together. It adds up the kaons' momenta and computes the invariant mass.</dd>
+    <dt>hist</dt>
+    <dd>Histograms: fill them, slice them by value, add them up.</dd>
+    <dt>iminuit</dt>
+    <dd>Fitting. It is the Python interface to MINUIT, CERN's minimiser.</dd>
+    <dt>mplhep</dt>
+    <dd>Plots in the style physicists expect, built on the plotting library matplotlib.</dd>
+    <dt>particle</dt>
+    <dd>Official particle masses and lifetimes from the PDG, the Particle Data Group, which collects the world's measurements.</dd>
+  </dl>
+
+  <h3>Run it yourself</h3>
+  <p>You need uv, a tool that installs Python and the right versions of the packages for you: <a href="https://docs.astral.sh/uv/">docs.astral.sh/uv</a>. Then, in a terminal:</p>
+  <pre tabindex="0"><code>git clone https://github.com/krish2248/scikit-hep-contributions.git
+cd scikit-hep-contributions
+uv sync
+uv run pytest
+uv run python -m skhep_examples.report</code></pre>
+  <p>Line by line: download the code, step into its folder, install the packages, run the tests (on a small sample of the data that comes with the code), and run the whole analysis. The last command reads the full files over the internet, takes several minutes, and rewrites the results, figures and tables. It keeps the selected candidates, so a second run is quicker.</p>
+</section>
+
+<section id="numbers" aria-labelledby="numbers-title">
+  <h2 id="numbers-title">Numbers worth knowing</h2>
+  <dl class="facts">
+    <div>
+      <dt>0.28%</dt>
+      <dd>The share of candidates that pass the selection: 23,895 of the 8,556,118 in the two files.</dd>
+    </div>
+    <div>
+      <dt>1.64 ps</dt>
+      <dd>The average lifetime of a B<sup>+</sup>, in picoseconds. In that time light travels 0.491 mm.</dd>
+    </div>
+    <div>
+      <dt>18 times</dt>
+      <dd>How much slower time runs for the B candidates under the peak, as Einstein's relativity predicts for fast things (the Lorentz factor is 18.3). At an average momentum of about 96.7 GeV, they fly about 9.0 mm on average before decaying, not half a millimetre.</dd>
+    </div>
+    <div>
+      <dt>240 m</dt>
+      <dd>How far a kaon at the average momentum here, about 32.3 GeV, would travel on average before decaying. It lives 12.4 nanoseconds (light travels 3.71 m in that time), and time slows for it too. So most kaons cross the tracking detectors without decaying.</dd>
+    </div>
+    <div>
+      <dt>&lt; 1%</dt>
+      <dd>How much a candidate's total energy and total momentum differ: 0.03% to 0.84% for the 60 candidates in Figure 1. The B's mass hides in that difference.</dd>
+    </div>
+    <div>
+      <dt>15.7 MeV</dt>
+      <dd>The width of the peak's core. The B<sup>+</sup>'s natural width, ħ/τ, is about 4 × 10<sup>−10</sup> MeV, so the width is all measurement.</dd>
+    </div>
+    <div>
+      <dt>4.9 MeV</dt>
+      <dd>How far my fitted peak, 5,284.3 MeV, sits above the world-average B<sup>+</sup> mass, 5,279.41 MeV. A momentum scale off by 0.1% would do that; real measurements calibrate it, and this project doesn't.</dd>
+    </div>
+    <div>
+      <dt>244,789</dt>
+      <dd>The candidates Figure 2 sorts through in your browser every time you move a slider.</dd>
+    </div>
+    <div>
+      <dt>21 of 26</dt>
+      <dd>The branches uproot reads from the files, a chunk at a time, over HTTPS.</dd>
+    </div>
+    <div>
+      <dt>−0.0489</dt>
+      <dd>A<sub>raw</sub> when B<sup>+</sup> and B<sup>−</sup> must share one background slope: the biggest change of all the checks.</dd>
+    </div>
+  </dl>
+</section>
+
+<section id="glossary" aria-labelledby="glossary-title">
+  <h2 id="glossary-title">Glossary</h2>
+  <p>The technical words on this page and the main page, in alphabetical order.</p>
+  <div class="table-scroll" role="region" aria-label="Glossary table" tabindex="0">
+    <table class="data-table glossary">
+      <thead><tr><th scope="col">Term</th><th scope="col">Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A<sub>raw</sub> (raw asymmetry)</th><td>(N<sup>−</sup> − N<sup>+</sup>) / (N<sup>−</sup> + N<sup>+</sup>): the difference between the B<sup>−</sup> and B<sup>+</sup> counts as a share of their total.</td></tr>
+        <tr><th scope="row">Antiparticle</th><td>A particle's partner with the same mass and the opposite charge. Antiparticles make up antimatter.</td></tr>
+        <tr><th scope="row">B meson</th><td>A meson containing a bottom (beauty) quark or antiquark.</td></tr>
+        <tr><th scope="row">Background</th><td>Candidates that are not the decay you want but pass the cuts anyway.</td></tr>
+        <tr><th scope="row">Branch</th><td>One column of data in a ROOT file.</td></tr>
+        <tr><th scope="row">Candidate</th><td>A set of three tracks that might be a B decay. Most are not.</td></tr>
+        <tr><th scope="row">χ² (chi-squared)</th><td>A score of how far a model is from the data; lower is better.</td></tr>
+        <tr><th scope="row">CP violation</th><td>A difference between how matter and antimatter behave.</td></tr>
+        <tr><th scope="row">Cut</th><td>A rule that keeps or rejects a candidate, such as "ProbK above 0.5".</td></tr>
+        <tr><th scope="row">Dalitz plot</th><td>Two pair masses squared plotted against each other, one dot per three-body decay.</td></tr>
+        <tr><th scope="row">Electronvolt (eV)</th><td>The energy an electron gains crossing 1 volt.</td></tr>
+        <tr><th scope="row">Gaussian</th><td>The bell curve, set by its centre (the mean) and its width (σ).</td></tr>
+        <tr><th scope="row">Histogram</th><td>A chart of counts in equal slices, called bins.</td></tr>
+        <tr><th scope="row">Invariant mass</th><td>The mass worked out from the summed energies and momenta of the decay products, the same for every observer.</td></tr>
+        <tr><th scope="row">Kaon</th><td>A meson containing a strange quark or antiquark.</td></tr>
+        <tr><th scope="row">Likelihood</th><td>How probable the observed data are for a given setting of the model's parameters.</td></tr>
+        <tr><th scope="row">Mass hypothesis</th><td>The mass assumed for a track in order to compute its energy; here, the kaon's.</td></tr>
+        <tr><th scope="row">Meson</th><td>A particle made of a quark and an antiquark.</td></tr>
+        <tr><th scope="row">MIGRAD</th><td>The method in MINUIT, used through iminuit, that finds the best fit by stepping downhill.</td></tr>
+        <tr><th scope="row">Momentum</th><td>How much motion a particle carries, with a direction.</td></tr>
+        <tr><th scope="row">p-value</th><td>If the model were right, the probability that chance alone would give a fit at least this bad.</td></tr>
+        <tr><th scope="row">ProbK, ProbPi</th><td>Scores from 0 to 1, roughly probabilities, of a track being a kaon or a pion.</td></tr>
+        <tr><th scope="row">Pseudo-experiment</th><td>Fake data made from the model, to test the fit. Also called a toy.</td></tr>
+        <tr><th scope="row">Pull</th><td>(fitted − true) / uncertainty in a pseudo-experiment; it should have mean 0 and width 1.</td></tr>
+        <tr><th scope="row">Quark</th><td>The smaller particles that protons, neutrons and mesons are made of.</td></tr>
+        <tr><th scope="row">Resonance</th><td>A short-lived particle that shows up as a peak, or as a narrow band in a Dalitz plot, such as the φ(1020).</td></tr>
+        <tr><th scope="row">RICH</th><td>Ring Imaging Cherenkov detector: tells particle types apart using Cherenkov light.</td></tr>
+        <tr><th scope="row">ROOT</th><td>CERN's data-analysis program, and the file format LHCb's open data comes in.</td></tr>
+        <tr><th scope="row">Track</th><td>The path of a charged particle through the detector.</td></tr>
+        <tr><th scope="row">Uncertainty</th><td>How much a result would scatter if the experiment were repeated: the number after the ±.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="next" aria-labelledby="next-title">
+  <h2 id="next-title">Where to go next</h2>
+  <ul class="links">
+    <li><a href="index.html">The main page</a>: the analysis itself, with its six interactive figures.</li>
+    <li><a href="https://opendata.cern.ch/record/4900">CERN Open Data, record 4900</a>: the data files this project uses, free to download.</li>
+    <li><a href="https://github.com/lhcb/opendata-project">The LHCb open-data project</a>: LHCb's own exercises with these data, and the source of the selection I use.</li>
+    <li><a href="https://scikit-hep.org">Scikit-HEP</a>: the Python packages used here, with their documentation.</li>
+    <li><a href="https://hsf-training.github.io/hsf-training-scikit-hep-webpage/">The HSF Scikit-HEP tutorial</a>: a free, hands-on introduction to these tools from the HEP Software Foundation.</li>
+    <li><a href="https://pdg.lbl.gov">The Particle Data Group</a>: the reference for every particle's mass, lifetime and decays.</li>
+    <li><a href="https://arxiv.org/abs/1306.1246">LHCb's paper, arXiv:1306.1246</a>: the published measurement with the 2011 data.</li>
+    <li><a href="https://github.com/krish2248/scikit-hep-contributions">The code</a>: the repository behind both pages.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><b>Data.</b> LHCb collaboration (2017), <i>Matter Antimatter Differences (B meson decays to three hadrons) - Data Files</i>, CERN Open Data Portal, record <a href="https://opendata.cern.ch/record/4900">4900</a>, DOI <a href="https://doi.org/10.7483/OPENDATA.LHCB.AOF7.JH09">10.7483/OPENDATA.LHCB.AOF7.JH09</a>. Released under the <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> waiver. Neither the LHCb experiment nor CERN endorses any works, scientific or otherwise, produced using these data.</p>
+    <p><b>Particle masses and lifetimes.</b> PDG, via the particle package.</p>
+    <p><b>Code.</b> <a href="https://github.com/krish2248/scikit-hep-contributions">github.com/krish2248/scikit-hep-contributions</a>, MIT licence. The analysis uses uproot, awkward, vector, hist, iminuit, mplhep and particle. This guide is plain HTML and CSS. Text set in Computer Modern Unicode (SIL Open Font License).</p>
+    <p>Krish Soni. This is a personal project, not an official Scikit-HEP or LHCb page.</p>
+  </div>
+</footer>
+</body>
+</html>

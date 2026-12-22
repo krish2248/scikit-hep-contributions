@@ -1,5 +1,6 @@
 """The web page's data (docs/data) agrees with the analysis and decodes correctly."""
 
+import html
 import json
 import re
 
@@ -139,3 +140,22 @@ def test_page_numbers_agree_with_results(page):
     assert page["data"] == results["data"]
     assert page["fit"]["parameters"] == results["fit"]["parameters"]
     assert page["published"] == results["published"]
+
+
+def test_guide_quotes_the_current_results():
+    """docs/guide.html is written by hand: its key numbers must match results.json."""
+    results = report.load_results()
+    raw = (io.REPO / "docs" / "guide.html").read_text(encoding="utf-8")
+    guide = html.unescape(raw).replace("\u00a0", " ")
+    fit_ = results["fit"]
+    expected = [
+        f"{results['data']['n_candidates']:,}",
+        f"{results['data']['n_selected']:,}",
+        f"{round(fit_['n_plus']):,} ± {round(fit_['n_plus_err'])}",
+        f"{round(fit_['n_minus']):,} ± {round(fit_['n_minus_err'])}",
+        f"\u2212{abs(fit_['a_raw']):.4f} ± {fit_['a_raw_err']:.4f}",
+        f"χ² = {fit_['fval']:.1f}",
+        f"p = {fit_['p_value']:.2f}",
+    ]
+    for text in expected:
+        assert text in guide, text

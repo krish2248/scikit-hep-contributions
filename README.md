@@ -7,7 +7,9 @@ This is a personal repository. It is not an official Scikit-HEP repository.
 
 **Interactive version:** [krish2248.github.io/scikit-hep-contributions](https://krish2248.github.io/scikit-hep-contributions/).
 Move the selection cuts, try to beat the fit, replay the pseudo-experiments and explore the
-Dalitz plot, all on the real data.
+Dalitz plot, all on the real data. New to particle physics? The
+[plain-language guide](https://krish2248.github.io/scikit-hep-contributions/guide.html)
+explains every step from scratch.
 
 ## Examples
 
