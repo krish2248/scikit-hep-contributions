@@ -5,6 +5,10 @@ open data, and a log of my contributions to Scikit-HEP projects.
 
 This is a personal repository. It is not an official Scikit-HEP repository.
 
+**Interactive version:** [krish2248.github.io/scikit-hep-contributions](https://krish2248.github.io/scikit-hep-contributions/).
+Move the selection cuts, try to beat the fit, replay the pseudo-experiments and explore the
+Dalitz plot, all on the real data.
+
 ## Examples
 
 Both examples use B± → K±K⁺K⁻ candidates recorded by LHCb in 2011 at 7 TeV.
@@ -135,5 +139,11 @@ The tests use a small sample in [`data/sample`](data/sample). The last command r
 branches it needs from the two full files over HTTPS, repeats the analysis and rewrites
 the results, figures and tables on this page. It takes several minutes. The selected candidates are kept in `data/cache`, so a
 second run does not read the files again.
+
+The interactive page lives in [`docs/`](docs) and is plain HTML and JavaScript. Its data
+come from `uv run python -m skhep_examples.site`, which streams the files once more to keep
+every candidate near the B mass with its particle-identification values, packs them into
+`docs/data/candidates.bin` (about 2 MB), and reruns the pseudo-experiments. To view it
+locally, run `python -m http.server -d docs` and open http://localhost:8000.
 
 The code is under the [MIT licence](LICENSE).

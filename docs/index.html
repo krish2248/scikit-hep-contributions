@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B± → K±K⁺K⁻ in LHCb open data</title>
+<meta name="description" content="An interactive walk through one analysis of LHCb's 2011 open data with the Scikit-HEP Python stack: real candidates, cuts you can move, a fit you can try to beat, and a Dalitz plot.">
+<meta name="author" content="Krish Soni">
+<meta property="og:title" content="B± → K±K⁺K⁻ in LHCb open data">
+<meta property="og:description" content="Real LHCb collision data, analysed with uproot, awkward, vector, hist and iminuit. Move the cuts, try to beat the fit.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://krish2248.github.io/scikit-hep-contributions/">
+<meta property="og:image" content="https://krish2248.github.io/scikit-hep-contributions/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/cmunrm.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the analysis</a>
+
+<header class="hero" id="top">
+  <div class="hero-text">
+    <h1 class="formula" aria-label="B plus or minus decays to K plus or minus, K plus, K minus">B<sup>±</sup><span class="arrow">→</span>K<sup>±</sup>K<sup>+</sup>K<sup>−</sup></h1>
+    <p class="lede">A B meson decays into three kaons. LHCb recorded <span data-value="data.n_candidates">8,556,118</span> candidates for this decay in 2011 and published them as open data. This page follows one analysis of them, from the tracks to a charge asymmetry, done with the Scikit-HEP Python stack.</p>
+  </div>
+  <figure class="event" id="figure-1">
+    <div class="event-canvas">
+      <canvas role="img" aria-label="Side view of one B candidate: three kaon tracks leaving a common point and bending in the magnet."></canvas>
+    </div>
+    <div class="arith">
+      <p class="candidate" data-candidate></p>
+      <table class="arith-table" data-arith></table>
+      <p class="mass-line"><i>m</i> = <output data-mass></output></p>
+      <p class="mass-note" data-mass-note></p>
+      <fieldset class="toggle">
+        <legend>Mass given to each track</legend>
+        <label><input type="radio" name="hypothesis" value="kaon" checked> <span>Kaon</span></label>
+        <label><input type="radio" name="hypothesis" value="pion"> <span>Pion</span></label>
+      </fieldset>
+      <button type="button" class="button" data-next>Show another candidate</button>
+    </div>
+    <figcaption>Figure 1. One real candidate seen from the side, the beam running left to right. Track directions come from the measured momenta, with the sideways direction stretched three times so the tracks separate. The bend in the magnet follows each track's charge and momentum, but the magnet's position and strength are approximate. The B itself flew about <span data-value="facts.mean_flight_b_mm" data-digits="0">9</span> mm before decaying, too short to see here.</figcaption>
+  </figure>
+</header>
+
+<main id="main" class="page">
+
+<section id="select" aria-labelledby="select-title">
+  <h2 id="select-title">Picking kaons</h2>
+  <aside class="note" id="note-1"><span class="note-num">1</span> Only <span data-value="data.n_selected">23,895</span> of the <span data-value="data.n_candidates">8,556,118</span> candidates pass: <span data-value="facts.selected_fraction" data-scale="100" data-digits="2">0.28</span>%.</aside>
+  <p>Each candidate is three charged tracks that come from one point. Nothing in the detector says a track <em>is</em> a kaon: LHCb's particle identification, mostly its two Cherenkov detectors, gives each track a probability of being a kaon, ProbK, and of being a pion, ProbPi. I keep a candidate if all three tracks have ProbK above 0.5 and ProbPi below 0.5, and none is tagged as a muon. That is the example selection of the LHCb open-data project.<sup class="ref" id="ref-1"><a href="#note-1">1</a></sup></p>
+  <aside class="note" id="note-2"><span class="note-num">2</span> The spectrum stops at <span data-value="facts.lowest_mass_in_files_mev" data-digits="0">5,050</span> MeV because the published files contain nothing below it.</aside>
+  <p>Move the cuts. Loosen them and a shoulder grows on the high side of the peak: B decays with a pion among the three tracks. Giving a pion the kaon's mass makes the total come out too high, so those decays land above the B mass. The slope on the left is decays where a particle was missed, which is why the fit starts at 5,200 MeV.<sup class="ref" id="ref-2"><a href="#note-2">2</a></sup></p>
+
+  <figure class="wide" id="figure-2" data-explorer>
+    <div class="controls" role="group" aria-label="Selection">
+      <label class="slider"><span class="slider-label">ProbK above <output data-out="minK">0.50</output></span>
+        <input type="range" name="minK" min="0.1" max="0.95" step="0.05" value="0.5"></label>
+      <label class="slider"><span class="slider-label">ProbPi below <output data-out="maxPi">0.50</output></span>
+        <input type="range" name="maxPi" min="0.05" max="0.9" step="0.05" value="0.5"></label>
+      <label class="check"><input type="checkbox" name="muonVeto" checked> <span>Reject muon-tagged tracks</span></label>
+      <fieldset class="toggle">
+        <legend>Magnet</legend>
+        <label><input type="radio" name="polarity" value="both" checked> <span>Both</span></label>
+        <label><input type="radio" name="polarity" value="up"> <span>Up</span></label>
+        <label><input type="radio" name="polarity" value="down"> <span>Down</span></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="log"> <span>Log scale</span></label>
+      <button type="button" class="button quiet" data-reset>Back to the analysis cuts</button>
+    </div>
+    <div class="plot"><svg role="img" aria-label="Mass spectra of B plus and B minus candidates under the chosen cuts"></svg></div>
+    <p class="readout" data-out="window" aria-live="polite"></p>
+    <figcaption>Figure 2. Mass spectra of B<sup>+</sup> and B<sup>−</sup> candidates, refilled in your browser from <span data-value="encoding.n">244,789</span> candidates each time a cut moves. The shaded band is the fit range. A cut applies to every track, so the slider compares with the lowest ProbK and the highest ProbPi of the three. At the analysis cuts, <span data-value="n_nominal_window">22,056</span> of the selected candidates fall in this mass range.</figcaption>
+  </figure>
+</section>
+
+<section id="fit" aria-labelledby="fit-title">
+  <h2 id="fit-title">Fitting the peak</h2>
+  <p>The fit describes both spectra at once, between 5,200 and 5,600 MeV, with iminuit and a binned likelihood. The signal is two Gaussians with a common mean and the same shape for B<sup>+</sup> and B<sup>−</sup>; one Gaussian alone fits badly. The background is an exponential with its own size and slope for each charge. The asymmetry</p>
+  <p class="equation">A<sub>raw</sub> = (N<sup>−</sup> − N<sup>+</sup>) / (N<sup>−</sup> + N<sup>+</sup>)</p>
+  <aside class="note" id="note-3"><span class="note-num">3</span> The peak sits at <span data-value="fit.parameters.mu.value" data-digits="1">5,284.3</span> MeV, <span data-value="facts.fitted_mean_minus_pdg_mev" data-digits="1">4.9</span> MeV above the world-average B<sup>+</sup> mass of <span data-value="pdg.B+.mass" data-digits="2">5,279.41</span> MeV. A momentum scale off by 0.1% would do that; a real measurement calibrates it, and this one doesn't.</aside>
+  <p>is itself a parameter of the fit, so its uncertainty includes every correlation. The result is A<sub>raw</sub> = <span data-value="fit.parameters.a_raw.value" data-digits="4">−0.0433</span> ± <span data-value="fit.parameters.a_raw.error" data-digits="4">0.0085</span>, with <span data-value="fit.yields.n_plus.0" data-digits="0">8,161</span> B<sup>+</sup> and <span data-value="fit.yields.n_minus.0" data-digits="0">7,485</span> B<sup>−</sup> decays.<sup class="ref" id="ref-3"><a href="#note-3">3</a></sup></p>
+  <aside class="note" id="note-4"><span class="note-num">4</span> The core width, <span data-value="fit.parameters.sigma.value" data-digits="1">15.7</span> MeV, is the detector's resolution. Every B<sup>+</sup> has the same mass, give or take its natural width ħ/τ = <span data-value="derived.width_b">4 × 10⁻¹⁰</span> MeV.</aside>
+  <p>MIGRAD, iminuit's minimiser, stopped where the χ² below is smallest. Try to beat it: the sliders move four of the ten parameters, and the other six stay where MIGRAD left them.<sup class="ref" id="ref-4"><a href="#note-4">4</a></sup></p>
+
+  <figure class="wide" id="figure-3" data-fit>
+    <div class="panels">
+      <div class="plot"><svg data-charge="plus" role="img" aria-label="Fit to the B plus mass spectrum with residuals"></svg></div>
+      <div class="plot"><svg data-charge="minus" role="img" aria-label="Fit to the B minus mass spectrum with residuals"></svg></div>
+    </div>
+    <div class="controls" role="group" aria-label="Fit parameters">
+      <label class="slider"><span class="slider-label">Mean <i>μ</i> <output data-out="p_mu"></output> MeV</span>
+        <input type="range" name="p_mu" min="5270" max="5300" step="0.1"></label>
+      <label class="slider"><span class="slider-label">Core width <i>σ</i> <output data-out="p_sigma"></output> MeV</span>
+        <input type="range" name="p_sigma" min="10" max="24" step="0.1"></label>
+      <label class="slider"><span class="slider-label">A<sub>raw</sub> <output data-out="p_a_raw"></output></span>
+        <input type="range" name="p_a_raw" min="-0.12" max="0.04" step="0.001"></label>
+      <label class="slider"><span class="slider-label">Signal yield <output data-out="p_n_sig"></output></span>
+        <input type="range" name="p_n_sig" min="14000" max="17500" step="10"></label>
+      <label class="check"><input type="checkbox" name="showSignal" checked> <span>Signal part</span></label>
+      <label class="check"><input type="checkbox" name="showBackground" checked> <span>Background part</span></label>
+      <button type="button" class="button quiet" data-reset-fit>Back to MIGRAD's minimum</button>
+    </div>
+    <p class="readout" data-out="chi2" aria-live="polite"></p>
+    <details class="table-view">
+      <summary>All ten fitted parameters</summary>
+      <table data-params></table>
+    </details>
+    <figcaption>Figure 3. Data (points, with √N error bars), the fit (line), its signal part (dashed) and its background (grey). Below each panel, (data − fit) / √fit for every 4 MeV bin. The χ² is the Poisson likelihood ratio iminuit minimises, recomputed in your browser.</figcaption>
+  </figure>
+
+  <p>How much do my choices matter? Here is the same fit with one thing changed at a time. This is a check, not a systematic uncertainty. Making B<sup>+</sup> and B<sup>−</sup> share one background slope moves A<sub>raw</sub> the most, and nothing says their backgrounds should have the same shape, so I keep them separate.</p>
+  <figure class="wide" id="figure-4">
+    <div class="plot"><svg data-variations role="img" aria-label="A raw for the nominal fit and six variations, with error bars"></svg></div>
+    <figcaption>Figure 4. A<sub>raw</sub> with its statistical uncertainty for each variation, and the fit's p-value. The vertical line is the nominal result. A p-value of 0.0027 is why the signal needs two Gaussians.</figcaption>
+  </figure>
+</section>
+
+<section id="toys" aria-labelledby="toys-title">
+  <h2 id="toys-title">Are the uncertainties right?</h2>
+  <aside class="note" id="note-5"><span class="note-num">5</span> This tests the fitting procedure, not the model. The pseudo-experiments come from the model itself, so a wrong model would pass too.</aside>
+  <p>An uncertainty is a claim: repeat the experiment and the answer scatters by about this much. To test it I generated <span data-value="toys.n_toys">1,000</span> pseudo-experiments from the fitted model, every bin a Poisson draw, and fitted each one again. For every fit the pull is (fitted − true) / uncertainty. If the fit is unbiased and its uncertainties are right, the pulls follow a Gaussian with mean 0 and width 1.<sup class="ref" id="ref-5"><a href="#note-5">5</a></sup></p>
+  <figure class="wide" id="figure-5" data-pulls>
+    <div class="controls" role="group" aria-label="Pull distribution">
+      <fieldset class="toggle">
+        <legend>Quantity</legend>
+        <label><input type="radio" name="pullVar" value="a_raw" checked> <span>A<sub>raw</sub></span></label>
+        <label><input type="radio" name="pullVar" value="n_plus"> <span>N(B<sup>+</sup>)</span></label>
+        <label><input type="radio" name="pullVar" value="n_minus"> <span>N(B<sup>−</sup>)</span></label>
+      </fieldset>
+      <button type="button" class="button" data-replay>Replay the fits</button>
+    </div>
+    <div class="plot"><svg role="img" aria-label="Histogram of pulls with a unit Gaussian"></svg></div>
+    <p class="readout" data-out="pullSummary" aria-live="polite"></p>
+    <figcaption>Figure 5. Pulls of the pseudo-experiments, in the order they were generated, against a Gaussian of mean 0 and width 1 scaled to the same number of fits.</figcaption>
+  </figure>
+</section>
+
+<section id="dalitz" aria-labelledby="dalitz-title">
+  <h2 id="dalitz-title">Where the kaons go</h2>
+  <p>Once the masses are fixed, a decay to three particles has two free numbers. Take the invariant mass squared of each K<sup>+</sup>K<sup>−</sup> pair and plot one against the other: every decay lands inside the curve that energy and momentum conservation allow. This is a Dalitz plot. Each point below is one selected candidate under the B peak, <span data-value="peak_window_mev.0" data-digits="0">5,244</span>–<span data-value="peak_window_mev.1" data-digits="0">5,324</span> MeV.</p>
+  <aside class="note" id="note-6"><span class="note-num">6</span> The two kaons of the same charge can't be told apart, so each candidate is plotted with its lower pair mass on the horizontal axis. That folds the plot along its diagonal.</aside>
+  <p>Particles that live for a moment and decay to K<sup>+</sup>K<sup>−</sup> show up as lines. The φ(1020) makes the dense band along the left edge. The line at <span data-value="derived.d0_m2" data-digits="2">3.48</span> GeV² is the D<sup>0</sup> meson, and the lines at <span data-value="derived.chic0_m2" data-digits="2">11.67</span> GeV² are the χ<sub>c0</sub>, a charm quark bound to its antiquark. Both are B decays through charm, which this analysis keeps because the open-data project gives no window to remove them.<sup class="ref" id="ref-6"><a href="#note-6">6</a></sup></p>
+  <figure class="wide" id="figure-6" data-dalitz>
+    <div class="controls" role="group" aria-label="Dalitz plot view">
+      <fieldset class="toggle">
+        <legend>Show</legend>
+        <label><input type="radio" name="dalitzView" value="both" checked> <span>Both charges</span></label>
+        <label><input type="radio" name="dalitzView" value="plus"> <span>B<sup>+</sup></span></label>
+        <label><input type="radio" name="dalitzView" value="minus"> <span>B<sup>−</sup></span></label>
+        <label><input type="radio" name="dalitzView" value="asym"> <span>Asymmetry</span></label>
+      </fieldset>
+    </div>
+    <div class="plot dalitz-plot">
+      <canvas aria-hidden="true"></canvas>
+      <svg role="img" aria-label="Dalitz plot of the selected candidates"></svg>
+    </div>
+    <p class="readout" data-out="dalitz" aria-live="polite"></p>
+    <figcaption>Figure 6. Dalitz plot of the selected candidates under the peak, with the kinematic boundary for the world-average B<sup>+</sup> and K<sup>+</sup> masses. Candidates near the edge of the mass window can fall just outside it. The asymmetry view counts B<sup>+</sup> and B<sup>−</sup> in coarse cells, background included and nothing corrected: a picture, not a measurement.</figcaption>
+  </figure>
+  <aside class="note" id="note-7"><span class="note-num">7</span> LHCb, <a href="https://arxiv.org/abs/1306.1246">arXiv:1306.1246</a>, using 1.0 fb<sup>−1</sup> of 2011 data.</aside>
+  <p>LHCb found that the CP asymmetry of this decay is not spread evenly: larger asymmetries sit in localised regions of this plot.<sup class="ref" id="ref-7"><a href="#note-7">7</a></sup></p>
+</section>
+
+<section id="not-cp" aria-labelledby="not-cp-title">
+  <h2 id="not-cp-title">What this is not</h2>
+  <p>A<sub>raw</sub> is not a measurement of CP violation. It also contains the difference in how often B<sup>+</sup> and B<sup>−</sup> are produced in proton–proton collisions, and the difference in how well the detector sees K<sup>+</sup> and K<sup>−</sup>. I correct for neither, and I keep the decays through charm. LHCb corrected for both with the same year of data, and their value was the first evidence of an inclusive CP asymmetry in charmless three-body B decays.</p>
+  <table class="compare">
+    <caption>My raw asymmetry next to LHCb's corrected one.</caption>
+    <thead><tr><th scope="col"><span class="visually-hidden">Result</span></th><th scope="col">Value</th><th scope="col">Corrected</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">This analysis, A<sub>raw</sub></th><td><span data-value="fit.parameters.a_raw.value" data-digits="4">−0.0433</span> ± <span data-value="fit.parameters.a_raw.error" data-digits="4">0.0085</span> (stat)</td><td>No</td></tr>
+      <tr><th scope="row">LHCb, A<sub>CP</sub></th><td><span data-value="published.value" data-digits="3">−0.043</span> ± <span data-value="published.stat" data-digits="3">0.009</span> (stat) ± <span data-value="published.syst" data-digits="3">0.003</span> (syst) ± <span data-value="published.reference_mode" data-digits="3">0.007</span> (J/ψK<sup>±</sup>)</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <p>The two numbers agree closely, but the selections differ and mine is uncorrected, so the agreement does not confirm my result.</p>
+</section>
+
+<section id="contributions" aria-labelledby="contributions-title">
+  <h2 id="contributions-title">Contributions to Scikit-HEP</h2>
+  <p>Pull requests I've opened in the projects this page uses.</p>
+  <div data-contributions><p>None yet.</p></div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><b>Data.</b> LHCb collaboration (2017), <i>Matter Antimatter Differences (B meson decays to three hadrons) - Data Files</i>, CERN Open Data Portal, record <a href="https://opendata.cern.ch/record/4900">4900</a>, DOI <a href="https://doi.org/10.7483/OPENDATA.LHCB.AOF7.JH09">10.7483/OPENDATA.LHCB.AOF7.JH09</a>. Released under the <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> waiver. Neither the LHCb experiment nor CERN endorses any works, scientific or otherwise, produced using these data.</p>
+    <p><b>Particle masses and lifetimes.</b> <span data-value="pdg.source">PDG, via the particle package</span>.</p>
+    <p><b>Code.</b> <a href="https://github.com/krish2248/scikit-hep-contributions">github.com/krish2248/scikit-hep-contributions</a>, MIT licence. The analysis uses uproot, awkward, vector, hist, iminuit, mplhep and particle; this page is plain HTML and JavaScript, and its data are written by <code>python -m skhep_examples.site</code>. Text set in Computer Modern Unicode (SIL Open Font License).</p>
+    <p>Krish Soni. This is a personal project, not an official Scikit-HEP or LHCb page.</p>
+  </div>
+</footer>
+
+<noscript><p class="noscript">The figures on this page need JavaScript. The analysis itself is in the <a href="https://github.com/krish2248/scikit-hep-contributions">repository</a>.</p></noscript>
+</body>
+</html>

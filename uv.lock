@@ -1016,6 +1016,15 @@ wheels = [
 ]
 
 [[package]]
+name = "hepunits"
+version = "2.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/e5/a3bfc9250a9f6f851d86e0401ded360178030bdf3e1e5f0f4850ff1d8d74/hepunits-2.5.0.tar.gz", hash = "sha256:677cfe4f1c7d5d3cd05b58ec5df64fe057f747b22afc7ad88f0e89ae539a09d4", size = 18746, upload-time = "2026-12-02T18:22:28.614Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/63/9e94af6c61b19d220c553d8c2a064dd3e92a96b4cb9cee76c614b3f1fbc6/hepunits-2.5.0-py3-none-any.whl", hash = "sha256:7c0b2074b219bd0d6a0798b65229a9e3779e034e620d875246cb0e0653a13e32", size = 17947, upload-time = "2026-12-02T18:22:27.188Z" },
+]
+
+[[package]]
 name = "hist"
 version = "2.12.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1735,6 +1744,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ff/1d/073adceefd3968825e8523143076c24a21046414d0079b830ae5474eb7cb/parso-0.8.8.tar.gz", hash = "sha256:8cc31cc3fce25a75343bfa1bbb4037700fb9f695a6c4c3032b3cc4a53d1b996c", size = 402136, upload-time = "2026-12-08T21:38:25.844Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3f/fc/0a927d03596f10033d4c46170e06428475e2c805dcd374c1ddb605c561cf/parso-0.8.8-py2.py3-none-any.whl", hash = "sha256:240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c", size = 107240, upload-time = "2026-12-08T21:38:22.913Z" },
+]
+
+[[package]]
+name = "particle"
+version = "1.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "hepunits" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/35/09/2550d9ec3e38b8f8f7928269da3f742237cce8484285fd030e14eb0ae1bd/particle-1.1.2.tar.gz", hash = "sha256:9bf093c3a163e123b1889c46ded2d3bf0948575ef9c289b3ff9222c154bcc84a", size = 285041, upload-time = "2026-12-10T10:28:51.708Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f8/c4/fc60109541b2a85d7f36e8638af5624b84886ffb767a10de69575f95b440/particle-1.1.2-py3-none-any.whl", hash = "sha256:87f6f3324f4d32e587e520efae11fc48ee742399b2c9aeb476db2ba7b3ca5a23", size = 234454, upload-time = "2026-12-10T10:28:50.112Z" },
 ]
 
 [[package]]
@@ -2494,6 +2516,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "mplhep" },
     { name = "numpy" },
+    { name = "particle" },
     { name = "pyarrow" },
     { name = "requests" },
     { name = "scipy" },
@@ -2521,6 +2544,7 @@ requires-dist = [
     { name = "matplotlib" },
     { name = "mplhep" },
     { name = "numpy" },
+    { name = "particle", specifier = ">=1.1.2" },
     { name = "pyarrow" },
     { name = "requests" },
     { name = "scipy" },

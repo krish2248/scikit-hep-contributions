@@ -16,6 +16,7 @@ dependencies = [
     "matplotlib",
     "mplhep",
     "numpy",
+    "particle>=1.1.2",
     "pyarrow",
     "requests",
     "scipy",
